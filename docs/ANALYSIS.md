@@ -56,7 +56,7 @@ Each spike must answer the same checklist:
 | ID | Operator | Expected approach | Status |
 |---|---|---|---|
 | S1 | Ryanair | `farfnd` fare finder: cheapest fares from an airport to all destinations, plus routes endpoint. Start here: lowest risk, highest value. **Keep**: see [spikes/ryanair](../spikes/ryanair/README.md). Still to do: re-run from the Pi and after a week. | 🟨 |
-| S2 | Wizz Air | `be.wizzair.com` route map + timetable/fare chart. Check how to find the current API version and whether bot protection blocks plain HTTP. | ⬜ |
+| S2 | Wizz Air | `be.wizzair.com` route map + timetable/fare chart. Check how to find the current API version and whether bot protection blocks plain HTTP. **Keep, with reduced precision**: see [spikes/wizzair](../spikes/wizzair/README.md). Map and timetable work; the flight search is bot-protected (Kasada), so only the cheapest price per day is available. Still to do: check the booking link in a normal browser, re-run from the Pi and after a week. | 🟨 |
 | S3 | easyJet | Find the requests the website makes (browser dev tools). If none is usable, try Playwright. Decide whether to keep it in v1. | ⬜ |
 | S4 | Trenitalia | `lefrecce.it` station search + `solutions` endpoint. Check that prices are returned for a pair and date. **Keep**: see [spikes/trenitalia](../spikes/trenitalia/README.md). No route endpoint (probe candidate cities), no simple booking deep link, station ids must be stored by hand. Still to do: re-run from the Pi and after a week. | 🟨 |
 | S5 | Italo | Find the requests italotreno.com makes. Otherwise Playwright. Decide whether to keep it in v1. | ⬜ |
