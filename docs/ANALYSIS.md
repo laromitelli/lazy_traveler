@@ -61,7 +61,7 @@ Each spike must answer the same checklist:
 | S4 | Trenitalia | `lefrecce.it` station search + `solutions` endpoint. Check that prices are returned for a pair and date. **Keep**: see [spikes/trenitalia](../spikes/trenitalia/README.md). No route endpoint (probe candidate cities), no simple booking deep link, station ids must be stored by hand. Still to do: re-run from the Pi and after a week. | 🟨 |
 | S5 | Italo | Find the requests italotreno.com makes. Otherwise Playwright. Decide whether to keep it in v1. **Postpone**: see [spikes/italo](../spikes/italo/README.md). The price API needs a login with credentials embedded in Italo's web client, and the booking site is bot-protected. Out of v1 unless partner access is found (L3). | ✅ |
 | S6 | FlixBus | `global.api.flixbus.com` station autocomplete + `search/service/v4/search`. Check route discovery (which cities are reachable from a stop). **Keep**: see [spikes/flixbus](../spikes/flixbus/README.md). Needs a destination budget (2 requests per destination). Still to do: re-run from the Pi and after a week. | 🟨 |
-| S7 | All | Write a one-page summary per operator: endpoints, parameters, sample responses (saved as fixtures for tests), limits found, verdict (keep / postpone / drop). | ⬜ |
+| S7 | All | Write a one-page summary per operator: endpoints, parameters, sample responses (saved as fixtures for tests), limits found, verdict (keep / postpone / drop). **Done**: per-operator findings in each `spikes/<operator>/README.md`, overview in [spikes/README.md](../spikes/README.md). Exit criterion met; v1 has five operators. | ✅ |
 
 **Exit criterion for phase 1:** at least Ryanair plus one train and one bus
 operator work reliably from the Pi. If not, the scope is reconsidered before
