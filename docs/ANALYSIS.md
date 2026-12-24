@@ -60,7 +60,7 @@ Each spike must answer the same checklist:
 | S3 | easyJet | Find the requests the website makes (browser dev tools). If none is usable, try Playwright. Decide whether to keep it in v1. | ⬜ |
 | S4 | Trenitalia | `lefrecce.it` station search + `solutions` endpoint. Check that prices are returned for a pair and date. | ⬜ |
 | S5 | Italo | Find the requests italotreno.com makes. Otherwise Playwright. Decide whether to keep it in v1. | ⬜ |
-| S6 | FlixBus | `global.api.flixbus.com` station autocomplete + `search/service/v4/search`. Check route discovery (which cities are reachable from a stop). | ⬜ |
+| S6 | FlixBus | `global.api.flixbus.com` station autocomplete + `search/service/v4/search`. Check route discovery (which cities are reachable from a stop). **Keep**: see [spikes/flixbus](../spikes/flixbus/README.md). Needs a destination budget (2 requests per destination). Still to do: re-run from the Pi and after a week. | 🟨 |
 | S7 | All | Write a one-page summary per operator: endpoints, parameters, sample responses (saved as fixtures for tests), limits found, verdict (keep / postpone / drop). | ⬜ |
 
 **Exit criterion for phase 1:** at least Ryanair plus one train and one bus
