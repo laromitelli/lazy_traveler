@@ -59,7 +59,7 @@ Each spike must answer the same checklist:
 | S2 | Wizz Air | `be.wizzair.com` route map + timetable/fare chart. Check how to find the current API version and whether bot protection blocks plain HTTP. **Keep, with reduced precision**: see [spikes/wizzair](../spikes/wizzair/README.md). Map and timetable work; the flight search is bot-protected (Kasada), so only the cheapest price per day is available. Still to do: check the booking link in a normal browser, re-run from the Pi and after a week. | 🟨 |
 | S3 | easyJet | Find the requests the website makes (browser dev tools). If none is usable, try Playwright. Decide whether to keep it in v1. | ⬜ |
 | S4 | Trenitalia | `lefrecce.it` station search + `solutions` endpoint. Check that prices are returned for a pair and date. **Keep**: see [spikes/trenitalia](../spikes/trenitalia/README.md). No route endpoint (probe candidate cities), no simple booking deep link, station ids must be stored by hand. Still to do: re-run from the Pi and after a week. | 🟨 |
-| S5 | Italo | Find the requests italotreno.com makes. Otherwise Playwright. Decide whether to keep it in v1. | ⬜ |
+| S5 | Italo | Find the requests italotreno.com makes. Otherwise Playwright. Decide whether to keep it in v1. **Postpone**: see [spikes/italo](../spikes/italo/README.md). The price API needs a login with credentials embedded in Italo's web client, and the booking site is bot-protected. Out of v1 unless partner access is found (L3). | ✅ |
 | S6 | FlixBus | `global.api.flixbus.com` station autocomplete + `search/service/v4/search`. Check route discovery (which cities are reachable from a stop). **Keep**: see [spikes/flixbus](../spikes/flixbus/README.md). Needs a destination budget (2 requests per destination). Still to do: re-run from the Pi and after a week. | 🟨 |
 | S7 | All | Write a one-page summary per operator: endpoints, parameters, sample responses (saved as fixtures for tests), limits found, verdict (keep / postpone / drop). | ⬜ |
 
@@ -75,7 +75,7 @@ going on.
 |---|---|---|
 | L1 | Read the terms of use of each operator's website on automated access, scraping, and linking. Note what each one says. | ⬜ |
 | L2 | Decide what is acceptable for phase 1 (private use on the home network) versus phase 2 (public site). | ⬜ |
-| L3 | Check whether affiliate or partner programs exist (e.g. airline or FlixBus affiliates) that would give official data access or legitimise deep links. | ⬜ |
+| L3 | Check whether affiliate or partner programs exist (e.g. airline or FlixBus affiliates) that would give official data access or legitimise deep links. **Includes asking Italo** (travel agency portal italoagenzie.it) about partner access, the only clean way to add Italo (S5). | ⬜ |
 | L4 | Public site only: privacy notice, cookie policy (ideally no tracking cookies at all), disclaimer that prices are indicative and set by the operators. | ⬜ |
 
 ---
