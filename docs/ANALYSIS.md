@@ -123,11 +123,11 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| U1 | Sketch the **search form** (all inputs from SCENARIO, with defaults) on desktop and phone. | ⬜ |
-| U2 | Sketch the **results list**: one row per round trip, both legs, total price, "price checked N min ago", operator logos/names, link per leg. | ⬜ |
-| U3 | Define loading, empty ("no trips found, try a smaller minimum distance") and error states, and the per-operator unavailable notice. | ⬜ |
-| U4 | City autocomplete: search over the city table, matching English and local names and aliases. | ⬜ |
-| U5 | Decide whether the search is kept in the URL (shareable, bookmarkable results page). Recommended. | ⬜ |
+| U1 | Sketch the **search form** (all inputs from SCENARIO, with defaults) on desktop and phone. **Designed** in [UI.md](UI.md). | 🟨 |
+| U2 | Sketch the **results list**: one row per round trip, both legs, total price, "price checked N min ago", operator logos/names, link per leg. **Designed** in [UI.md](UI.md). | 🟨 |
+| U3 | Define loading, empty ("no trips found, try a smaller minimum distance") and error states, and the per-operator unavailable notice. **Designed** in [UI.md](UI.md). | 🟨 |
+| U4 | City autocomplete: search over the city table, matching English and local names and aliases. **Designed** in [UI.md](UI.md). | 🟨 |
+| U5 | Decide whether the search is kept in the URL (shareable, bookmarkable results page). Recommended. **Designed** in [UI.md](UI.md). | 🟨 |
 
 ---
 

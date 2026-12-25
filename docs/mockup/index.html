@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy Traveler — mockup (sample data)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #1d232b; --muted: #5c6773; --line: #e1e5ea;
+    --accent: #0b6bcb; --accent-ink: #fff; --plane: #6b4fd6; --train: #0a8a5f; --bus: #c25e00;
+    --warn-bg: #fff6e0; --warn-ink: #7a5200;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { padding: 14px 20px; background: var(--card); border-bottom: 1px solid var(--line); display: flex; align-items: baseline; gap: 12px; }
+  header h1 { margin: 0; font-size: 20px; }
+  header span { color: var(--muted); font-size: 13px; }
+  main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+  .note { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+  /* Search form (U1) */
+  form { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px;
+         grid-template-columns: 2fr 1fr 1fr; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+  input, select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  .field { position: relative; }
+  /* Hour range bar: two native range inputs on one track (keyboard and touch work) */
+  .range { --a: 0; --b: 24; position: relative; height: 44px; margin: 0 9px; }
+  .range .track { position: absolute; left: 0; right: 0; top: 15px; height: 4px; border-radius: 2px; background: var(--line); }
+  .range .fill { position: absolute; top: 15px; height: 4px; border-radius: 2px; background: var(--accent);
+                 left: calc(var(--a) / 24 * 100%); right: calc((24 - var(--b)) / 24 * 100%); }
+  .range input[type=range] { position: absolute; left: -9px; width: calc(100% + 18px); top: 6px; margin: 0; padding: 0;
+                             border: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; height: 22px; }
+  .range input[type=range]::-webkit-slider-runnable-track { background: none; height: 22px; }
+  .range input[type=range]::-moz-range-track { background: none; }
+  .range input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 18px; height: 18px;
+      margin-top: 2px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.2); cursor: grab; }
+  .range input[type=range]::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%;
+      background: #fff; border: 2px solid var(--accent); cursor: grab; }
+  .range input[type=range]:focus { outline: none; }
+  .range input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px #9cc3ee; }
+  .range input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px #9cc3ee; }
+  .range .ticks { position: absolute; left: 0; right: 0; top: 30px; display: flex; justify-content: space-between;
+                  font-size: 10px; color: var(--muted); pointer-events: none; }
+  .range .ticks span { width: 0; display: flex; justify-content: center; }
+  .hours-value { float: right; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .types { display: flex; gap: 14px; flex-wrap: wrap; padding-top: 6px; }
+  .types label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink); font-weight: 400; margin: 0; }
+  .types input { width: auto; }
+  .more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px 24px; }
+  .more .wide { grid-column: span 2; }
+  .actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+  button { font: inherit; font-weight: 600; padding: 10px 22px; border: 0; border-radius: 6px; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+  .error { color: #b3261e; font-size: 12px; margin-top: 3px; }
+  .ac { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; margin-top: 2px; background: #fff; border: 1px solid var(--line);
+        border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.08); list-style: none; padding: 4px 0; }
+  .ac li { padding: 6px 10px; display: flex; justify-content: space-between; }
+  .ac li.sel { background: #eef4fc; }
+  .ac small { color: var(--muted); }
+
+  /* Status (U3) */
+  .status { margin: 16px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; }
+  .status strong { margin-right: 6px; }
+  .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 2px 10px; }
+  .chip.ok::before { content: "✓ "; color: var(--train); }
+  .chip.run::before { content: "… "; }
+  .chip.bad { background: var(--warn-bg); color: var(--warn-ink); border-color: #f0d48a; }
+  .chip.bad::before { content: "! "; }
+  .progress { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .progress div { height: 100%; width: 70%; background: var(--accent); }
+
+  /* Results (U2) */
+  .trip { background: var(--card); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 10px;
+          display: grid; grid-template-columns: 150px 1fr 130px; gap: 0 16px; padding: 12px 16px; align-items: center; }
+  .dest b { font-size: 17px; display: block; }
+  .dest small { color: var(--muted); }
+  .legs { display: grid; gap: 6px; }
+  .leg { display: grid; grid-template-columns: 44px 225px 1fr 100px; gap: 8px; align-items: center; font-size: 14px; }
+  .dir { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .time small { color: var(--muted); }
+  .op { display: flex; gap: 6px; align-items: center; min-width: 0; white-space: nowrap; }
+  .op span.where { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; color: #fff; }
+  .t.plane { background: var(--plane); } .t.train { background: var(--train); } .t.bus { background: var(--bus); }
+  .leg a { text-align: right; color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; }
+  .leg a:hover { text-decoration: underline; }
+  .total { text-align: right; }
+  .total b { font-size: 22px; display: block; font-variant-numeric: tabular-nums; }
+  .total small { color: var(--muted); font-size: 12px; display: block; }
+  .empty { background: var(--card); border: 1px dashed var(--line); border-radius: 10px; padding: 24px; text-align: center; color: var(--muted); }
+  .empty b { color: var(--ink); display: block; margin-bottom: 4px; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 10px 16px 30px; font-size: 12px; color: var(--muted); }
+  h2.state { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 28px 0 8px; }
+
+  /* Phone */
+  @media (max-width: 700px) {
+    form { grid-template-columns: 1fr 1fr; }
+    form .field.city { grid-column: 1 / -1; }
+    .more { grid-template-columns: 1fr 1fr; }
+    .more .wide { grid-column: 1 / -1; }
+    .actions button { width: 100%; }
+    .trip { grid-template-columns: 1fr auto; gap: 8px; }
+    .legs { grid-column: 1 / -1; grid-row: 2; }
+    .leg { grid-template-columns: 36px 1fr auto; }
+    .leg .op { grid-column: 2 / 3; grid-row: 2; flex-wrap: wrap; gap: 2px 6px; }
+    .leg .op span.where { flex-basis: 100%; white-space: normal; font-size: 13px; }
+    .leg a { grid-column: 3; grid-row: 1 / 3; white-space: nowrap; }
+    .dest small { white-space: nowrap; }
+  }
+</style>
+</head>
+<body>
+<header><h1>Lazy Traveler</h1><span>Cheapest direct round trips from your city</span></header>
+<main>
+  <p class="note">Mockup for docs/UI.md. Sample prices from the operator spikes (Milan, 14 → 17 Feb 2027); not live data.</p>
+
+  <!-- U1: search form. GET form, so the search lives in the URL (U5). -->
+  <form action="/search" method="get">
+    <div class="field city">
+      <label for="from">From</label>
+      <input id="from" name="from" value="Milan" autocomplete="off" aria-autocomplete="list">
+    </div>
+    <div class="field">
+      <label for="out">Departure</label>
+      <input id="out" name="out" type="date" value="2027-02-14">
+    </div>
+    <div class="field">
+      <label for="back">Return</label>
+      <input id="back" name="back" type="date" value="2027-02-17">
+    </div>
+    <div class="more">
+      <div class="field wide">
+        <label id="out-label">Leave between <span class="hours-value" id="out-value">08:00 – 14:00</span></label>
+        <div class="range" data-range="out" style="--a:8;--b:14">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" name="out_from" min="0" max="24" step="1" value="8" aria-labelledby="out-label" aria-label="Leave between: from" aria-valuetext="08:00">
+          <input type="range" name="out_to" min="0" max="24" step="1" value="14" aria-labelledby="out-label" aria-label="Leave between: to" aria-valuetext="14:00">
+          <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+      </div>
+      <div class="field wide">
+        <label id="back-label">Come back between <span class="hours-value" id="back-value">00:00 – 24:00</span></label>
+        <div class="range" data-range="back" style="--a:0;--b:24">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" name="back_from" min="0" max="24" step="1" value="0" aria-labelledby="back-label" aria-label="Come back between: from" aria-valuetext="00:00">
+          <input type="range" name="back_to" min="0" max="24" step="1" value="24" aria-labelledby="back-label" aria-label="Come back between: to" aria-valuetext="24:00">
+          <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="min_km">At least (km)</label>
+        <input id="min_km" name="min_km" type="number" min="0" max="3000" step="50" value="300">
+      </div>
+      <div class="field">
+        <label for="max">Results</label>
+        <input id="max" name="max" type="number" min="1" max="100" value="20">
+      </div>
+      <div class="field wide">
+        <label>Transport</label>
+        <div class="types">
+          <label><input type="checkbox" name="types" value="plane" checked> Plane</label>
+          <label><input type="checkbox" name="types" value="train" checked> Train</label>
+          <label><input type="checkbox" name="types" value="bus" checked> Bus</label>
+        </div>
+      </div>
+    </div>
+    <div class="actions"><button type="submit">Search</button></div>
+  </form>
+
+  <!-- U3: per-operator status while the search runs -->
+  <div class="status" aria-live="polite">
+    <strong>Searching 162 destinations…</strong>
+    <span class="chip ok">Ryanair</span>
+    <span class="chip ok">easyJet</span>
+    <span class="chip ok">FlixBus</span>
+    <span class="chip run">Trenitalia 11 of 25</span>
+    <span class="chip ok">Wizz Air</span>
+  </div>
+  <div class="progress"><div></div></div>
+
+  <!-- U2: results, cheapest first. One row per destination city. -->
+  <section aria-label="Results">
+    <article class="trip">
+      <div class="dest"><b>Palermo</b><small>Italy · 890 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 09:30 → 11:10</span>
+          <span class="op"><span class="t plane">Plane</span> Ryanair <span class="where">Milan Malpensa → Palermo</span></span>
+          <a href="#">€15.00 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 19:05 → 20:50</span>
+          <span class="op"><span class="t plane">Plane</span> Ryanair <span class="where">Palermo → Milan Bergamo</span></span>
+          <a href="#">€14.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€29.99</b><small>checked 2 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Tirana</b><small>Albania · 950 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 10:15 → 12:00</span>
+          <span class="op"><span class="t plane">Plane</span> Wizz Air <span class="where">Milan Bergamo → Tirana</span></span>
+          <a href="#" title="Cheapest Wizz Air fare that day">from €19.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 12:40 → 14:25</span>
+          <span class="op"><span class="t plane">Plane</span> Wizz Air <span class="where">Tirana → Milan Bergamo</span></span>
+          <a href="#" title="Cheapest Wizz Air fare that day">from €14.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€34.98</b><small>checked 4 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Rome</b><small>Italy · 480 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 08:10 → 14:05</span>
+          <span class="op"><span class="t bus">Bus</span> FlixBus <span class="where">Milan Lampugnano → Rome Tiburtina</span></span>
+          <a href="#">€6.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 18:00 → 21:10</span>
+          <span class="op"><span class="t train">Train</span> Trenitalia FR 9550 <span class="where">Roma Termini → Milano Centrale</span></span>
+          <a href="#" title="No direct link: search train FR 9550 on trenitalia.com">€29.90 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€38.28</b><small>incl. €1.39 FlixBus fee · checked 1 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Naples</b><small>Italy · 660 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 12:25 → 13:55</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet U2 2867 <span class="where">Milan Malpensa → Naples</span></span>
+          <a href="#">€21.49 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 07:00 → 08:30</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet U2 2862 <span class="where">Naples → Milan Malpensa</span></span>
+          <a href="#">€19.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€41.48</b><small>checked 3 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Paris</b><small>France · 640 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 22:30 → <b>Mon 15</b> 09:30</span>
+          <span class="op"><span class="t bus">Bus</span> FlixBus <span class="where">Milan Lampugnano → Paris Bercy</span></span>
+          <a href="#">€24.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 06:15 → 07:40</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet <span class="where">Paris Orly → Milan Linate</span></span>
+          <a href="#">€27.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€54.37</b><small>incl. €1.39 FlixBus fee · checked 2 min ago</small></div>
+    </article>
+  </section>
+
+  <!-- U3: other states, shown here for review -->
+  <h2 class="state">Search finished, some operators had problems</h2>
+  <div class="status">
+    <strong>162 destinations checked.</strong>
+    <span class="chip ok">Ryanair</span><span class="chip ok">easyJet</span><span class="chip ok">FlixBus</span>
+    <span class="chip bad">Trenitalia: 18 of 25 destinations (time limit)</span>
+    <span class="chip bad">Wizz Air is unavailable right now</span>
+  </div>
+
+  <h2 class="state">City autocomplete, after typing "Mil"</h2>
+  <div class="field" style="max-width: 360px; height: 150px">
+    <label for="from2">From</label>
+    <input id="from2" value="Mil" autocomplete="off">
+    <ul class="ac" role="listbox">
+      <li class="sel">Milan <small>Milano, Italy</small></li>
+      <li>Mantua <small>Mantova, Italy</small></li>
+      <li>Messina <small>Italy</small></li>
+    </ul>
+  </div>
+
+  <h2 class="state">Empty state</h2>
+  <div class="empty"><b>No round trips found.</b>Try a smaller minimum distance, wider hours, or other dates.</div>
+
+  <h2 class="state">Error state (input)</h2>
+  <div class="field" style="max-width: 280px">
+    <label for="back2">Return</label>
+    <input id="back2" type="date" value="2027-02-12" aria-invalid="true">
+    <div class="error">The return date must be on or after the departure date.</div>
+  </div>
+
+  <h2 class="state">Error state (all operators failed)</h2>
+  <div class="empty"><b>We couldn't reach the operators right now.</b>Please try again in a few minutes.</div>
+</main>
+<footer>Prices per adult in EUR, before baggage and seat fees. “from” = cheapest fare of the day (Wizz Air). City data © GeoNames (CC BY 4.0) and ISTAT (CC BY 4.0); airports from OurAirports.</footer>
+<script>
+// Hour range bars: keep the handles from crossing, update the fill and the label.
+// The two inputs stay plain form fields, so the form still sends out_from=8&out_to=14.
+document.querySelectorAll('[data-range]').forEach(function (box) {
+  var name = box.dataset.range, inputs = box.querySelectorAll('input'), lo = inputs[0], hi = inputs[1];
+  var out = document.getElementById(name + '-value');
+  var fmt = function (h) { return (h < 10 ? '0' : '') + h + ':00'; };
+  function update(e) {
+    var a = +lo.value, b = +hi.value;
+    if (a >= b) {                       // at least one hour wide
+      if (e && e.target === lo) { a = Math.min(a, 23); lo.value = a; b = a + 1; hi.value = b; }
+      else { b = Math.max(b, 1); hi.value = b; a = b - 1; lo.value = a; }
+    }
+    box.style.setProperty('--a', a); box.style.setProperty('--b', b);
+    lo.setAttribute('aria-valuetext', fmt(a)); hi.setAttribute('aria-valuetext', fmt(b));
+    out.textContent = (a === 0 && b === 24) ? 'any time' : fmt(a) + ' – ' + fmt(b);
+    // the lower handle on top when both sit at the right end, so it can still be dragged
+    lo.style.zIndex = a > 20 ? 2 : 1;
+  }
+  lo.addEventListener('input', update); hi.addEventListener('input', update); update();
+});
+</script>
+</body>
+</html>
