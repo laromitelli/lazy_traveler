@@ -97,10 +97,10 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| N1 | Define the **route schema**: from hub, to hub, operator, transport type, last seen, first seen. | ⬜ |
-| N2 | For each operator, describe how its routes are discovered (from spike results). For trains and buses, compare operator endpoints vs public GTFS data vs a curated list. | ⬜ |
-| N3 | Define the refresh job: how often (monthly default), how routes that disappear are handled (keep for a while, then remove), and how a failed refresh is reported. | ⬜ |
-| N4 | Estimate the size of the network for the chosen scope (number of hubs × routes) to check it fits comfortably in SQLite on the Pi. | ⬜ |
+| N1 | Define the **route schema**: from hub, to hub, operator, transport type, last seen, first seen. **Designed** in [ROUTE_NETWORK.md](ROUTE_NETWORK.md). | 🟨 |
+| N2 | For each operator, describe how its routes are discovered (from spike results). For trains and buses, compare operator endpoints vs public GTFS data vs a curated list. **Designed** in [ROUTE_NETWORK.md](ROUTE_NETWORK.md). | 🟨 |
+| N3 | Define the refresh job: how often (monthly default), how routes that disappear are handled (keep for a while, then remove), and how a failed refresh is reported. **Designed** in [ROUTE_NETWORK.md](ROUTE_NETWORK.md). | 🟨 |
+| N4 | Estimate the size of the network for the chosen scope (number of hubs × routes) to check it fits comfortably in SQLite on the Pi. **Designed** in [ROUTE_NETWORK.md](ROUTE_NETWORK.md). | 🟨 |
 
 ---
 
