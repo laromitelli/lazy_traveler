@@ -148,12 +148,12 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| Q1 | Repository layout (backend, providers, frontend templates, reference data, scripts, docs). | ⬜ |
-| Q2 | Tooling: dependency management (e.g. uv), formatter and linter (ruff), type checking (mypy or pyright). | ⬜ |
-| Q3 | Test strategy: unit tests for the search algorithm; adapter tests against **saved operator responses** (fixtures from S7), never live in CI; a separate manual/scheduled "live check" per operator. | ⬜ |
-| Q4 | CI on GitHub Actions: lint, type check, tests (no Docker image: D7). | ⬜ |
-| Q5 | Configuration: settings via environment variables (cache TTL, request budget, max results cap, enabled operators). | ⬜ |
-| Q6 | Write the backlog of implementation tasks (GitHub issues) from the outcomes of phases 0–7. | ⬜ |
+| Q1 | Repository layout (backend, providers, frontend templates, reference data, scripts, docs). **Designed** in [PROJECT.md](PROJECT.md). | 🟨 |
+| Q2 | Tooling: dependency management (e.g. uv), formatter and linter (ruff), type checking (mypy or pyright). **Designed** in [PROJECT.md](PROJECT.md). | 🟨 |
+| Q3 | Test strategy: unit tests for the search algorithm; adapter tests against **saved operator responses** (fixtures from S7), never live in CI; a separate manual/scheduled "live check" per operator. **Designed** in [PROJECT.md](PROJECT.md). | 🟨 |
+| Q4 | CI on GitHub Actions: lint, type check, tests (no Docker image: D7). **Designed** in [PROJECT.md](PROJECT.md). | 🟨 |
+| Q5 | Configuration: settings via environment variables (cache TTL, request budget, max results cap, enabled operators). **Designed** in [PROJECT.md](PROJECT.md). | 🟨 |
+| Q6 | Write the backlog of implementation tasks (GitHub issues) from the outcomes of phases 0–7. **Written** in [BACKLOG.md](BACKLOG.md) (40 tasks, 7 milestones); not yet GitHub issues. | 🟨 |
 
 ---
 
