@@ -34,11 +34,18 @@ curl -fLO https://www.istat.it/storage/codici-unita-amministrative/Elenco-comuni
 curl -fLO https://download.geonames.org/export/dump/cities15000.zip && unzip -o cities15000.zip
 curl -fLO https://download.geonames.org/export/dump/IT.zip && unzip -o IT.zip IT.txt
 curl -fLO https://davidmegginson.github.io/ourairports-data/airports.csv
-cd ../scripts
-python3 fetch_operators.py          # airports, FlixBus ids, Trenitalia candidates (~5 min)
-python3 propose_trenitalia.py       # only prints a diff if curated/trenitalia.csv exists
-python3 build.py                    # writes build/reference.sqlite and REVIEW.md
+cd ../..
+uv run data/scripts/fetch_operators.py     # airports, FlixBus ids, Trenitalia candidates (~5 min)
+uv run data/scripts/propose_trenitalia.py  # only prints a diff if curated/trenitalia.csv exists
+uv run lazy-traveler build-reference       # writes build/lazy_traveler.sqlite and REVIEW.md
+uv run lazy-traveler refresh-routes        # airline and FlixBus routes (~130 requests)
+uv run lazy-traveler refresh-routes trenitalia --pairs 200   # one nightly Trenitalia batch
 ```
+
+`build-reference` replaces the reference tables only: the route tables, and
+the cities and FlixBus codes the route refresh added, are kept. It also stores
+a copy of the GeoNames cities (`place`), so the route refresh can match new
+FlixBus destinations on the Pi without `raw/`.
 
 ## Starting cities
 
@@ -54,3 +61,6 @@ Trenitalia id whose probe search returns a train (not only FrecciaLink buses).
   `level=city` is a "Tutte le stazioni" id; `level=hub` is a single station.
 - `curated/hub_city_overrides.csv`: `hub_id,geonames_id,role,note` to force an
   airport's primary city (or add an "also" link).
+- `curated/flixbus_overrides.csv`: `istat,code,name,note` to replace the
+  FlixBus id found for a capoluogo (Brescia: the city, not the train station
+  stop).

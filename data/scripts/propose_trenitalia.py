@@ -9,19 +9,20 @@ import csv
 import json
 import sys
 
-from common import CURATED, OPS
-from geonames import Cities
-from origins import capoluoghi
+from common import CURATED, OPS, RAW
+
+from lazy_traveler.refdata.geonames import Cities
+from lazy_traveler.refdata.origins import capoluoghi
 
 FIELDS = ["istat", "city", "code", "name", "level", "verified", "probe_status", "probe_solutions", "probe_by_train", "note"]
 
 
 def main():
-    caps = {c["istat"]: c for c in capoluoghi(Cities())}
+    caps = {c.istat: c for c in capoluoghi(Cities(RAW), RAW)}
     raw = json.load(open(OPS / "trenitalia_origins.json"))
     rows = []
-    for istat, v in sorted(raw.items(), key=lambda kv: caps[kv[0]]["name_local"]):
-        name = caps[istat]["name_local"]
+    for istat, v in sorted(raw.items(), key=lambda kv: caps[kv[0]].name_local):
+        name = caps[istat].name_local
         if not v["picked"]:
             rows.append({"istat": istat, "city": name, "code": "", "name": "", "level": "", "verified": "0",
                          "probe_status": "", "probe_solutions": "", "probe_by_train": "",

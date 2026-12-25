@@ -88,8 +88,10 @@ One card per **destination city**, cheapest first:
 
 ## City autocomplete (U4)
 
-- `GET /cities?q=mil` returns an HTML fragment (a `listbox`), loaded by HTMX
-  after 150 ms without typing, from the first character.
+- `GET /cities?q=mil` returns an HTML fragment (the `listbox` options),
+  loaded 150 ms after the last key, from the first character. M2 does this
+  with 40 lines of plain JS (`static/cities.js`, arrow keys, Enter, Escape);
+  HTMX arrives with the search in M4.
 - Searches **only starting cities** (`is_origin`, 105 in v1), so the list can
   be held in memory and matched in microseconds.
 - Matches on the normalised name (accents and punctuation removed, so

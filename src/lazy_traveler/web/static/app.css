@@ -49,6 +49,9 @@
         border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.08); list-style: none; padding: 4px 0; }
   .ac li { padding: 6px 10px; display: flex; justify-content: space-between; }
   .ac li.sel { background: #eef4fc; }
+  .ac li { cursor: pointer; }
+  .ac[hidden] { display: none; }
+  .field.city { position: relative; }
   .ac small { color: var(--muted); }
 
   /* Status (U3) */

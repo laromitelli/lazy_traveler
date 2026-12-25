@@ -12,13 +12,13 @@ design it implements.
 4. ✅ FastAPI app with a health endpoint and the static mockup as the home page.
 5. ✅ Copy the spike fixtures to `tests/providers/fixtures/`; a fake transport that replays them (Q3).
 
-## M2 — Reference data and routes in the app
+## M2 — Reference data and routes in the app ✅ (2026-12-25)
 
-6. Move the R5 build from `data/scripts/` into `lazy_traveler.refdata`, with `lazy-traveler build-reference` (Q1, R5).
-7. `route` and `route_refresh` tables; `db.py` with WAL mode (N1, INFRA).
-8. Route refresh for Ryanair, Wizz Air (with metro-area expansion), easyJet and FlixBus, with FlixBus destinations matched to cities (N2).
-9. Trenitalia route probing in nightly batches of about 200 pairs, and the refresh rules: 60/180 days, `partial` under 70 % (N2, N3).
-10. Autocomplete over starting cities (U4).
+6. ✅ Move the R5 build from `data/scripts/` into `lazy_traveler.refdata`, with `lazy-traveler build-reference` (Q1, R5).
+7. ✅ `route` and `route_refresh` tables; `db.py` with WAL mode (N1, INFRA).
+8. ✅ Route refresh for Ryanair, Wizz Air (with metro-area expansion), easyJet and FlixBus, with FlixBus destinations matched to cities (N2).
+9. ✅ Trenitalia route probing in nightly batches of about 200 pairs, and the refresh rules: 60/180 days, `partial` under 70 % (N2, N3).
+10. ✅ Autocomplete over starting cities (U4).
 
 ## M3 — Provider adapters
 

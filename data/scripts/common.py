@@ -1,4 +1,5 @@
-"""Shared helpers for the reference data scripts (standard library only)."""
+"""Shared helpers for the operator fetch scripts. Geography and matching live in lazy_traveler.geo
+and lazy_traveler.refdata; run these scripts with `uv run` so the package is importable."""
 import json
 import math
 import re

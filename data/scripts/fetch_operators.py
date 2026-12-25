@@ -6,7 +6,7 @@
   trenitalia Trenitalia location ids for each capoluogo, each verified with a
              probe search (a 400 or no solution means the id is not usable)
 
-Usage: python3 fetch_operators.py [airports] [flixbus] [trenitalia]   (default: all)
+Usage: uv run data/scripts/fetch_operators.py [airports] [flixbus] [trenitalia]   (default: all)
 """
 import concurrent.futures as cf
 import json
@@ -14,9 +14,11 @@ import re
 import sys
 import urllib.parse
 
-from common import OPS, http, km, norm
-from geonames import Cities
-from origins import capoluoghi
+from common import OPS, RAW, http
+
+from lazy_traveler.geo import km, norm
+from lazy_traveler.refdata.geonames import Cities
+from lazy_traveler.refdata.origins import capoluoghi
 
 WORKERS = 3
 PROBE_DATE = "2027-02-10"  # a Wednesday, inside the sales window
@@ -74,20 +76,20 @@ def flixbus(caps):
     print("flixbus")
 
     def one(c):
-        city = c["city"]
-        for q in dict.fromkeys([c["name_local"], city["name"]]):
+        city = c.city
+        for q in dict.fromkeys([c.name_local, city.name]):
             s, b = http("https://global.api.flixbus.com/search/autocomplete/cities?" + urllib.parse.urlencode(
                 {"q": q, "lang": "en", "country": "it", "flixbus_cities_only": "false"}))
             best = None
             for r in json.loads(b) if b else []:
                 if r.get("country") != "it":
                     continue
-                d = km(city["lat"], city["lon"], r["location"]["lat"], r["location"]["lon"])
+                d = km(city.lat, city.lon, r["location"]["lat"], r["location"]["lon"])
                 if d <= 25 and (best is None or d < best["km"]):
                     best = {"code": r["id"], "name": r["name"], "km": round(d, 1)}
             if best:
-                return c["istat"], best
-        return c["istat"], None
+                return c.istat, best
+        return c.istat, None
 
     with cf.ThreadPoolExecutor(WORKERS) as ex:
         res = dict(ex.map(one, caps))
@@ -114,8 +116,8 @@ def trenitalia(caps):
     print("trenitalia")
 
     def one(c):
-        names = list(dict.fromkeys([c["name_local"], *TI_ALIASES.get(c["name_local"], []),
-                                    c["city"]["name"], c["city"]["ascii"]]))
+        names = list(dict.fromkeys([c.name_local, *TI_ALIASES.get(c.name_local, []),
+                                    c.city.name, c.city.ascii]))
         seen, cands = set(), []
         for q in names:
             s, b = http(f"{TI}/locations/search?" + urllib.parse.urlencode({"name": q, "limit": 20}))
@@ -131,16 +133,16 @@ def trenitalia(caps):
         multi = [r for r in cands if r.get("multistation")]
         picked = multi[:1] if multi else cands[:6]
         out = []
-        if c["region"] in SARDINIA:  # no trains to the mainland: probe inside Sardinia
-            target = SASSARI if c["name_local"] == "Cagliari" else CAGLIARI
+        if c.region in SARDINIA:  # no trains to the mainland: probe inside Sardinia
+            target = SASSARI if c.name_local == "Cagliari" else CAGLIARI
         else:
-            target = MILANO if c["name_local"] == "Roma" else ROMA
+            target = MILANO if c.name_local == "Roma" else ROMA
         for r in picked:
             s, n, by_train = ti_probe(r["id"], target)
             out.append({"code": str(r["id"]), "name": r["name"], "level": "city" if r.get("multistation") else "hub",
                         "probe_status": s, "probe_solutions": n, "probe_by_train": by_train,
                         "verified": s == 200 and by_train > 0})
-        return c["istat"], {"candidates": [x["name"] for x in cands], "picked": out}
+        return c.istat, {"candidates": [x["name"] for x in cands], "picked": out}
 
     with cf.ThreadPoolExecutor(WORKERS) as ex:
         res = dict(ex.map(one, caps))
@@ -153,7 +155,7 @@ def main():
     steps = sys.argv[1:] or ["airports", "flixbus", "trenitalia"]
     caps = None
     if {"flixbus", "trenitalia"} & set(steps):
-        caps = capoluoghi(Cities())
+        caps = capoluoghi(Cities(RAW), RAW)
     for s in steps:
         {"airports": lambda: airports(), "flixbus": lambda: flixbus(caps),
          "trenitalia": lambda: trenitalia(caps)}[s]()

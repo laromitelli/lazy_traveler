@@ -14,6 +14,10 @@ def main(argv: list[str] | None = None) -> None:
     serve.add_argument("--host", help="default: LT_HOST or 127.0.0.1")
     serve.add_argument("--port", type=int, help="default: LT_PORT or 8090")
     serve.add_argument("--reload", action="store_true", help="restart on code changes (development)")
+    sub.add_parser("build-reference", help="rebuild the reference data from data/raw and data/curated")
+    rr = sub.add_parser("refresh-routes", help="refresh the route network (sends requests to the operators)")
+    rr.add_argument("operators", nargs="*", help="default: ryanair wizzair easyjet flixbus")
+    rr.add_argument("--pairs", type=int, default=200, help="Trenitalia city pairs to probe (default 200)")
     args = parser.parse_args(argv)
 
     if args.command == "serve":
@@ -26,6 +30,40 @@ def main(argv: list[str] | None = None) -> None:
             reload=args.reload,
             log_level=settings.log_level.lower(),
         )
+    elif args.command == "build-reference":
+        from lazy_traveler.refdata.build import build
+        from lazy_traveler.refdata.paths import DataPaths
+
+        settings = get_settings()
+        paths = DataPaths(settings.data_dir)
+        totals = build(paths, settings.db_path)
+        print(f"wrote {settings.db_path} and {paths.review}")
+        print("\n".join(totals))
+    elif args.command == "refresh-routes":
+        refresh_routes(args.operators, args.pairs)
+
+
+def refresh_routes(operators: list[str], pairs: int) -> None:
+    import asyncio
+
+    from lazy_traveler.db import connect
+    from lazy_traveler.routes.refresh import NETWORK_OPERATORS, Options, refresh
+
+    settings = get_settings()
+    known = {*NETWORK_OPERATORS, "trenitalia"}
+    if bad := set(operators) - known:
+        raise SystemExit(
+            f"unknown operator(s): {', '.join(sorted(bad))}; choose from {', '.join(sorted(known))}"
+        )
+    con = connect(settings.db_path)
+    try:
+        runs = asyncio.run(refresh(con, operators or list(NETWORK_OPERATORS), Options(), pairs))
+    finally:
+        con.close()
+    for r in runs:
+        print(f"{r.operator:<11} {r.status:<8} {r.routes_found:>5} routes {r.requests:>5} requests  {r.note}")
+    if any(r.status != "ok" for r in runs):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,8 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = 8090
     log_level: str = "INFO"
-    db_path: Path = Path("data/build/reference.sqlite")
+    data_dir: Path = Path("data")
+    db_path: Path = Path("data/build/lazy_traveler.sqlite")
 
     operators: list[str] = Field(default_factory=lambda: list(OPERATORS))
     max_results_cap: Annotated[int, Field(ge=1)] = 100

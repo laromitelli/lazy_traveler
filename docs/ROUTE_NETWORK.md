@@ -9,8 +9,9 @@ Builds on [REFERENCE_DATA.md](REFERENCE_DATA.md): routes are stored between
 **operator codes** (an IATA code, a FlixBus city id, a Trenitalia id), each
 already linked to one of our cities.
 
-All figures below were measured on 2026-12-25 with
-[data/scripts/fetch_routes.py](../data/scripts/fetch_routes.py), from this Mac.
+All figures below were measured on 2026-12-25 with a Phase 4 script (now
+replaced by `lazy-traveler refresh-routes`, `src/lazy_traveler/routes/`),
+from this Mac.
 
 ## Schema (N1)
 
@@ -66,7 +67,10 @@ request per city, already says "direct", and gives coordinates and a min
 price. GTFS is 35 MB a week and needs a timetable analysis to find direct
 pairs. **Use `reachable`; keep GTFS as the fallback** if the endpoint goes.
 Destinations are new cities for us (618): matched to GeoNames by name within
-25 km, otherwise made a city of their own, as for airports.
+25 km, otherwise made a city of their own, as for airports. A stop named as
+an airport ("Milan Malpensa Airport") within 5 km of one of our airports
+belongs to that airport's city (R4). First real run (M2): 5,599 routes, 426
+new cities (332 from GeoNames, 94 made from the stop).
 
 **Trenitalia:** there is no route endpoint and no national open timetable:
 the only official Trenitalia GTFS on the
@@ -107,6 +111,13 @@ Munich, Vienna, the Italian resorts) are not probed in v1. Adding one costs
   that operator: the old routes stay, and the run is recorded in
   `route_refresh` with the reason. Phase 7 (O-tasks) decides how this is
   shown (log line, status page).
+- **Trenitalia batches** (M2): a pair whose requests fail is left unprobed and
+  comes first in the next batch; the batch is `failed` (nothing written) only
+  if more than 20 % of its pairs fail, and `partial` if fewer than 70 % of the
+  pairs that had a direct train before still have one (when at least 10 did).
+  Trenitalia answers **HTTP 400 "There are no travel solutions"** when a pair
+  has no direct train: that is a normal "no", not a failure. Progress is kept
+  in `trenitalia_probe (city_a, city_b, last_probed, direct)`.
 - **New starting city or new code:** the refresh picks it up automatically,
   because it reads the codes from `operator_location`.
 

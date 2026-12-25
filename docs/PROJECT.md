@@ -47,8 +47,9 @@ lazy_traveler/
 
 - One installable package (`src/` layout), so tests import the real code and
   the Pi runs `lazy-traveler` from the venv.
-- `data/scripts/` moves into `src/lazy_traveler/refdata/` in the first
-  milestone; the README commands become `lazy-traveler build-reference`.
+- The reference build lives in `src/lazy_traveler/refdata/` (`lazy-traveler
+  build-reference`, M2). `data/scripts/` keeps only the operator fetch
+  scripts, which run rarely and only from the Mac.
 - `spikes/` stays as it is: the record of what each operator returned.
 
 ## Tooling (Q2)

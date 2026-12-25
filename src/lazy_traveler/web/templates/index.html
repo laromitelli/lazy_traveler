@@ -15,7 +15,9 @@
   <form action="/search" method="get">
     <div class="field city">
       <label for="from">From</label>
-      <input id="from" name="from" value="Milan" autocomplete="off" aria-autocomplete="list">
+      <input id="from" name="from" value="" placeholder="Milan" required autocomplete="off" role="combobox"
+             aria-autocomplete="list" aria-controls="from-list" aria-expanded="false">
+      <ul class="ac" id="from-list" role="listbox" aria-label="Starting cities" hidden></ul>
     </div>
     <div class="field">
       <label for="out">Departure</label>
@@ -208,5 +210,6 @@
 </main>
 <footer>Prices per adult in EUR, before baggage and seat fees. “from” = cheapest fare of the day (Wizz Air). City data © GeoNames (CC BY 4.0) and ISTAT (CC BY 4.0); airports from OurAirports.</footer>
 <script src="/static/range.js"></script>
+<script src="/static/cities.js"></script>
 </body>
 </html>

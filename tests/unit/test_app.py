@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi.testclient import TestClient
 
 from lazy_traveler.app import create_app
@@ -5,7 +7,7 @@ from lazy_traveler.config import Settings
 
 
 def client(**overrides: object) -> TestClient:
-    return TestClient(create_app(Settings(_env_file=None, **overrides)))  # type: ignore[arg-type]
+    return TestClient(create_app(Settings(_env_file=None, db_path=Path("/nonexistent.sqlite"), **overrides)))  # type: ignore[arg-type]
 
 
 def test_healthz() -> None:
