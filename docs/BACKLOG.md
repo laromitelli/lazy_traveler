@@ -49,16 +49,16 @@ design it implements.
 
 27. Clone, `uv sync`, `.env`; build reference data and first route refresh on the Pi.
 28. `lazy-traveler.service` on 127.0.0.1:8090; systemd timers for route refresh, Trenitalia batches, weekly live check and backups (INFRA).
-29. nginx block on port 6970 with HTTPS and a password, firewalld port (I6).
+29. Try it on the Pi through the SSH tunnel (`ssh -N -L 8090:127.0.0.1:8090 raspberrypi`); no router, firewalld or nginx change (I6).
 30. Nightly SQLite backup and weekly copy to the Mac (I4).
 31. Run the full spikes from the Pi and compare with the Mac (I3).
 
-## M7 — Before going public (phase 2)
+## M7 — Going public (open to anyone; no router port)
 
 32. Terms of use of each operator (L1) and what is acceptable for a public site (L2).
 33. Affiliate or partner programmes, including asking Italo (L3).
 34. Privacy notice, no tracking cookies, "prices are indicative" disclaimer, data credits (L4).
-35. Domain, Cloudflare Tunnel, per-visitor limits (I6).
+35. Domain and Cloudflare account (created by the user), `cloudflared` on the Pi, per-visitor limits, search queue (I6).
 
 ## Open checks carried over
 

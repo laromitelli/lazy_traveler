@@ -112,20 +112,34 @@ Python's `sqlite3` backup API (one short script, run by a systemd timer).
 
 ## Exposure (I6)
 
-**Phase 1 (home use):** nginx gets a new server block that proxies to
-`127.0.0.1:8090`, like the existing `capiamo` one on 6969: self-signed HTTPS,
-`auth_basic` password, `limit_req`. It needs a new port (e.g. **6970**), which
-must be opened in firewalld (and on the router, if used from outside home).
-A password at this stage is essential: each search sends hundreds of requests
-to the operators, so an open page would be an easy way to get the Pi's IP
-blocked by them.
+**Goal (decided 2026-12-25):** the web app will be **open to anyone**, from
+any browser. That comes later, after M7; until then nobody but the user
+reaches it. **No router port is opened at any stage.**
 
-**Phase 2 (public):**
+**While building:** the app runs on the Mac (`http://localhost:8090`).
+
+**On the Pi, before going public: SSH tunnel.** The app listens only on
+`127.0.0.1:8090`. From the Mac:
+
+```bash
+ssh -N -L 8090:127.0.0.1:8090 raspberrypi
+```
+
+then `http://localhost:8090` in the Mac's browser is served by the Pi. It
+uses the SSH port that is already reachable (6666), so it works from
+anywhere, with no router, firewalld or nginx change, and nothing exposed.
+
+**Going public (after M7):**
 
 - **Cloudflare Tunnel** (D8) fits this Pi best: `cloudflared` makes an
   outbound connection, so no router port and no firewalld change, real HTTPS
   with a domain, and Cloudflare's rate limiting in front. Not installed yet.
-- Needs a domain name (any registrar, then its DNS moved to Cloudflare).
+- Needs a domain name (any registrar, then its DNS moved to Cloudflare) and a
+  free Cloudflare account, both created by the user. Setting it up needs no
+  access to the home router, so it can be done from anywhere.
+- Router port forwarding + nginx + a certificate was considered and dropped:
+  it needs the router, shows the home IP to every visitor, and puts all
+  traffic straight on the Pi.
 - **Abuse protection**, in this order: per-visitor limit (e.g. 10 searches an
   hour per IP, done in the app and in Cloudflare), the global operator rate
   limit (P4), the price cache shared between visitors, and a search queue
@@ -137,8 +151,9 @@ blocked by them.
 
 1. **Nothing to buy or install for phase 1** (D7: systemd): the Pi already
    has Python, SQLite and nginx.
-2. When the first code runs (Phase 8 and after): clone the repo, create the
-   venv, add `lazy-traveler.service`, the nginx block on 6970 and its
-   firewalld port. Each is a small change on the Pi, to be done with your OK.
-3. Phase 2: a domain, a Cloudflare account and `cloudflared` on the Pi.
+2. When the first code runs: clone the repo, create the venv, add
+   `lazy-traveler.service` on 127.0.0.1:8090, and try it through the SSH
+   tunnel. Each is a small change on the Pi, to be done with your OK.
+3. Going public (after M7): a domain, a Cloudflare account and `cloudflared`
+   on the Pi. No router change.
 4. Later, optional: an SSD.
