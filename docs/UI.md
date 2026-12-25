@@ -172,6 +172,14 @@ One card per **destination city**, cheapest first:
   seconds. The cheapest was €34.98: easyJet out from Malpensa, Ryanair back
   to Bergamo.
 
+## Form defaults (added after M6)
+
+- "At least (km)" defaults to **100 km**. The URL leaves it out at 100 and
+  carries `min_km=0` when someone asks for 0.
+- Picking a departure sets the return to the same day, unless the return is
+  already later (`static/form.js`). The return picker can't go before the
+  departure.
+
 ## Not in v1
 
 Logos (operator names in text avoid trademark questions), sorting other than

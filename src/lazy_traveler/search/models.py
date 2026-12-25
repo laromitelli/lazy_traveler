@@ -7,6 +7,7 @@ from decimal import Decimal
 from lazy_traveler.providers.base import ANY_TIME, Hours, Leg
 
 TYPES = ("plane", "train", "bus")
+DEFAULT_MIN_KM = 100  # skips the next town over; 0 must be asked for
 
 
 @dataclass(frozen=True)
@@ -18,7 +19,7 @@ class SearchInput:
     back_date: date
     out_hours: Hours = ANY_TIME
     back_hours: Hours = ANY_TIME
-    min_km: int = 0
+    min_km: int = DEFAULT_MIN_KM
     types: frozenset[str] = frozenset(TYPES)
     max_results: int = 20
     dest: str | None = None  # city.id; None = anywhere (the default)

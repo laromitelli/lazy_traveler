@@ -11,7 +11,7 @@ from markupsafe import Markup, escape
 from lazy_traveler.cities import COUNTRIES
 from lazy_traveler.providers.base import Leg
 from lazy_traveler.search.engine import Snapshot, display
-from lazy_traveler.search.models import TYPES, OperatorStatus, SearchInput, Trip
+from lazy_traveler.search.models import DEFAULT_MIN_KM, TYPES, OperatorStatus, SearchInput, Trip
 
 TRENITALIA_SITE = "https://www.trenitalia.com/en.html"
 PROBLEM_STATES = {"partial", "unavailable", "blocked", "disabled", "time_limit", "budget"}
@@ -117,7 +117,7 @@ def query_string(s: SearchInput, origin_name: str) -> str:
         q["out_from"], q["out_to"] = map(str, s.out_hours)
     if s.back_hours != (0, 24):
         q["back_from"], q["back_to"] = map(str, s.back_hours)
-    if s.min_km and not s.dest:
+    if s.min_km != DEFAULT_MIN_KM and not s.dest:
         q["min_km"] = str(s.min_km)
     if s.types != frozenset(TYPES):
         q["types"] = ",".join(t for t in TYPES if t in s.types)
@@ -145,7 +145,7 @@ def form_values(params: Mapping[str, str | Sequence[str]], default_max: int) -> 
         "from": one("from"), "to": one("to"), "out": one("out"), "back": one("back"),
         "out_from": one("out_from", "0") or "0", "out_to": one("out_to", "24") or "24",
         "back_from": one("back_from", "0") or "0", "back_to": one("back_to", "24") or "24",
-        "min_km": one("min_km", "0") or "0", "max": one("max", str(default_max)) or str(default_max),
+        "min_km": one("min_km", str(DEFAULT_MIN_KM)) or str(DEFAULT_MIN_KM), "max": one("max", str(default_max)) or str(default_max),
         "types": types,
     }  # fmt: skip
 

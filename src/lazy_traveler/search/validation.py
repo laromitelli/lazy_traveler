@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from lazy_traveler.cities import Origins
-from lazy_traveler.search.models import TYPES, SearchInput
+from lazy_traveler.search.models import DEFAULT_MIN_KM, TYPES, SearchInput
 
 MAX_DAYS_AHEAD = 365
 MAX_KM = 3000
@@ -103,12 +103,12 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
         errors["back_from"] = "Same-day return: the return hours must end after the departure hours start."
 
     try:
-        min_km = _int(one("min_km"), 0)
+        min_km = _int(one("min_km"), DEFAULT_MIN_KM)
         if not 0 <= min_km <= MAX_KM:
             errors["min_km"] = f"The minimum distance must be from 0 to {MAX_KM} km."
     except ValueError:
         errors["min_km"] = "The minimum distance must be a whole number."
-        min_km = 0
+        min_km = DEFAULT_MIN_KM
 
     raw_types = params.get("types")
     if raw_types is None:

@@ -117,6 +117,7 @@ def test_render_helpers() -> None:
     assert chip(run, True) == ("ok", "Trenitalia")
     s = SearchInput("milan", date(2027, 2, 14), date(2027, 2, 17), (8, 14))
     assert query_string(s, "milan") == "from=milan&out=2027-02-14&back=2027-02-17&out_from=8&out_to=14"
+    assert query_string(replace(s, min_km=0), "milan").endswith("&min_km=0")  # 100 is the default
 
 
 def test_destination_field_and_autocomplete(db_path: Path) -> None:
@@ -126,6 +127,8 @@ def test_destination_field_and_autocomplete(db_path: Path) -> None:
     c, fake = client(db_path)
     with c:
         home = c.get("/").text
+        assert 'name="min_km" type="number" min="0" max="3000" step="50" value="100"' in home
+        assert '<script src="/static/form.js"></script>' in home
         assert (
             'id="pick-dest"' in home
             and 'name="to"' in home

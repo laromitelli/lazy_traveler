@@ -198,8 +198,10 @@ def test_validation_accepts_a_full_search(con: sqlite3.Connection) -> None:
     s = validate({"from": "Milano", "out": "2027-02-14", "back": "2027-02-17", "out_from": "8", "out_to": "14",
                   "min_km": "300", "types": ["plane", "bus"], "max": "10"}, o, today=TODAY)  # fmt: skip
     assert s == SearchInput("milan", OUT, BACK, (8, 14), (0, 24), 300, frozenset({"plane", "bus"}), 10)
-    assert validate({"from": "milan", "out": "2027-02-14", "back": "2027-02-14", "types": "plane,train"}, o,
-                    today=TODAY).types == frozenset({"plane", "train"})  # fmt: skip
+    s = validate(
+        {"from": "milan", "out": "2027-02-14", "back": "2027-02-14", "types": "plane,train"}, o, today=TODAY
+    )
+    assert s.types == frozenset({"plane", "train"}) and s.min_km == 100  # the default
 
 
 @pytest.mark.parametrize(
