@@ -1,20 +1,18 @@
 """Reading codes and cities for the refresh, and writing its results with the N3 rules."""
 
 import json
-import re
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 
-from lazy_traveler.geo import km, norm, slug
+from lazy_traveler.geo import AIRPORT_WORDS, km, norm, slug
 
 DELETE_AFTER_DAYS = 180  # N3: rows not seen for this long are deleted
 PARTIAL_BELOW = 0.7  # N3: fewer than 70 % of the routes seen before = partial
 ACTIVE_DAYS = 60  # routes seen within this many days count as "the routes the operator had"
 MATCH_KM = 25  # FlixBus destination -> city, by name within this distance
 AIRPORT_STOP_KM = 5  # a stop named "... Airport" this close to an airport belongs to its city
-AIRPORT_WORDS = re.compile(r"\b(airport|aeroporto|aeropuerto|aeroport|flughafen|lotnisko|letiste)\b")
 
 
 @dataclass(frozen=True)

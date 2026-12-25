@@ -20,15 +20,15 @@ design it implements.
 9. ✅ Trenitalia route probing in nightly batches of about 200 pairs, and the refresh rules: 60/180 days, `partial` under 70 % (N2, N3).
 10. ✅ Autocomplete over starting cities (U4).
 
-## M3 — Provider adapters
+## M3 — Provider adapters ✅ (2026-12-25)
 
-11. `providers/base.py` and `providers/http.py`: interface, errors, rate limit, timeouts, retry, circuit breaker (P1, P4, P6).
-12. Ryanair adapter: outbound "anywhere" per airport, returns per country (S1, P1).
-13. easyJet adapter: per route, return only if an outbound exists, `converted` flag for non-euro departures (S3, P8).
-14. Wizz Air adapter: timetable out + back per destination, `price_kind = from`, use `originalPrice` (S2, P8).
-15. FlixBus adapter: per pair, direct rides only, FlixTrain as `train`, €1.39 fee (S6).
-16. Trenitalia adapter: paging, `SALEABLE` only, no FrecciaLink or bus legs (S4).
-17. `lazy-traveler live-check` (Q3).
+11. ✅ `providers/base.py` and `providers/http.py`: interface, errors, rate limit, timeouts, retry, circuit breaker (P1, P4, P6).
+12. ✅ Ryanair adapter: outbound "anywhere" per airport, returns per country (S1, P1).
+13. ✅ easyJet adapter: per route, return only if an outbound exists, `converted` flag for non-euro departures (S3, P8).
+14. ✅ Wizz Air adapter: timetable out + back per destination, `price_kind = from`, use `originalPrice` (S2, P8).
+15. ✅ FlixBus adapter: per pair, direct rides only, FlixTrain as `train`, €1.39 fee (S6).
+16. ✅ Trenitalia adapter: paging, `SALEABLE` only, no FrecciaLink or bus legs (S4).
+17. ✅ `lazy-traveler live-check` (Q3).
 
 ## M4 — Search engine
 

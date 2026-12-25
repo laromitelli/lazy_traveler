@@ -4,6 +4,9 @@ import math
 import re
 import unicodedata
 
+# words that mark a stop as an airport, matched on norm()-ed names
+AIRPORT_WORDS = re.compile(r"\b(airport|aeroporto|aeropuerto|aeroport|flughafen|lotnisko|letiste)\b")
+
 
 def norm(text: str) -> str:
     """Lowercase, strip accents and punctuation: 'Forlì' -> 'forli', "L'Aquila" -> 'l aquila'."""

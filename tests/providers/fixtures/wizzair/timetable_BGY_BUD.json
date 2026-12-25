@@ -1,0 +1,28 @@
+{
+ "outboundFlights": [
+  {
+   "departureStation": "MXP",
+   "arrivalStation": "BUD",
+   "departureDate": "2027-02-14T00:00:00",
+   "price": {
+    "amount": 18.89,
+    "currencyCode": "EUR",
+    "exchangedAmount": null,
+    "exchangedCurrencyCode": null
+   },
+   "originalPrice": {
+    "amount": 19.99,
+    "currencyCode": "EUR",
+    "exchangedAmount": null,
+    "exchangedCurrencyCode": null
+   },
+   "priceType": "price",
+   "departureDates": [
+    "2027-02-14T06:10:00",
+    "2027-02-14T16:00:00"
+   ],
+   "hasMacFlight": false
+  }
+ ],
+ "returnFlights": []
+}

@@ -19,6 +19,14 @@ uv run ruff format && uv run ruff check  # format and lint
 uv run mypy                              # type check
 ```
 
+Data (see [data/README.md](data/README.md)):
+
+```bash
+uv run lazy-traveler build-reference     # reference data -> data/build/lazy_traveler.sqlite
+uv run lazy-traveler refresh-routes      # route network (real requests to the operators)
+uv run lazy-traveler live-check          # a few real requests per operator: do the adapters still work?
+```
+
 Settings come from environment variables starting with `LT_` (or a `.env`
 file); see [docs/PROJECT.md](docs/PROJECT.md#configuration-q5).
 

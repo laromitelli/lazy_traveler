@@ -18,6 +18,9 @@ def main(argv: list[str] | None = None) -> None:
     rr = sub.add_parser("refresh-routes", help="refresh the route network (sends requests to the operators)")
     rr.add_argument("operators", nargs="*", help="default: ryanair wizzair easyjet flixbus")
     rr.add_argument("--pairs", type=int, default=200, help="Trenitalia city pairs to probe (default 200)")
+    lc = sub.add_parser("live-check", help="a few real requests per operator, to see the adapters still work")
+    lc.add_argument("operators", nargs="*", help="default: all")
+    lc.add_argument("--city", default="milan", help="starting city id (default milan)")
     args = parser.parse_args(argv)
 
     if args.command == "serve":
@@ -41,6 +44,21 @@ def main(argv: list[str] | None = None) -> None:
         print("\n".join(totals))
     elif args.command == "refresh-routes":
         refresh_routes(args.operators, args.pairs)
+    elif args.command == "live-check":
+        live_check(args.operators, args.city)
+
+
+def live_check(operators: list[str], city: str) -> None:
+    from lazy_traveler.providers import all_providers
+    from lazy_traveler.providers.live_check import report, run
+
+    known = list(all_providers())
+    if bad := set(operators) - set(known):
+        raise SystemExit(f"unknown operator(s): {', '.join(sorted(bad))}; choose from {', '.join(known)}")
+    results = run(get_settings().db_path, city, operators or known)
+    print(report(results))
+    if any(r.status == "error" for r in results):
+        raise SystemExit(1)
 
 
 def refresh_routes(operators: list[str], pairs: int) -> None:

@@ -47,6 +47,33 @@ class Provider(Protocol):
   `price_kind` (`exact` for one flight/train/ride, `from` for Wizz Air's
   cheapest of the day), `hours_server_side` (Ryanair, Trenitalia start time).
 
+**As built in M3** (`src/lazy_traveler/providers/`):
+
+- `routes()` is not on the adapters: the route refresh (`lazy_traveler.routes`)
+  owns the network. Adapters have `plan`, `follow_up` and `run`.
+- `follow_up(trip, request, legs)` returns requests that depend on an answer:
+  easyJet, FlixBus and Trenitalia ask for the return only when an outbound
+  exists; Ryanair asks for returns per country of the destinations it found.
+  The engine runs follow-ups as answers arrive and drops repeated keys.
+- A `Request` carries its cache `key`, the stops it needs to build legs, and
+  the destination's route pairs. Legs also carry `from_code` / `to_code`.
+- **Wizz Air** legs: one per departure time in the timetable, all with the
+  day's "from" price, and **no arrival time or flight number** (the timetable
+  doesn't give them).
+- **FlixBus:** one code per destination (the city before an airport stop),
+  to keep to 2 requests per destination.
+- **Trenitalia:** paging stops when a page has fewer than 10 trains or its
+  last train leaves after the hour range ends. HTTP 400 "There are no travel
+  solutions" is an empty answer.
+- All requests go through `OperatorClient` (`providers/http.py`): semaphore,
+  shared 5/s token bucket, one retry after a timeout or 5xx, 403/429 or a
+  challenge page → `Blocked` and the breaker (15 min doubling to 2 h), a
+  response that doesn't parse → `FormatChanged` and the operator disabled
+  until restart. An HTML page where JSON was expected counts as a block.
+- `lazy-traveler live-check [operators] [--city milan]` sends 1–6 real
+  requests per operator to well-served destinations and prints what came
+  back. Never in CI. First run (2026-12-25): all five operators OK.
+
 ## Connection model (P2)
 
 ```python

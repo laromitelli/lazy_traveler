@@ -1,0 +1,46 @@
+[
+ {
+  "flightNumber": "3577",
+  "departureAirport": "MXP",
+  "arrivalAirport": "NAP",
+  "arrivalCountry": "ITA",
+  "outboundPrice": 21.49,
+  "returnPrice": 21.49,
+  "departureDateTime": "2027-02-14T05:35:00",
+  "arrivalDateTime": "2027-02-14T07:05:00",
+  "serviceError": null
+ },
+ {
+  "flightNumber": "4120",
+  "departureAirport": "MXP",
+  "arrivalAirport": "NAP",
+  "arrivalCountry": "ITA",
+  "outboundPrice": 21.49,
+  "returnPrice": 21.49,
+  "departureDateTime": "2027-02-14T12:25:00",
+  "arrivalDateTime": "2027-02-14T13:55:00",
+  "serviceError": null
+ },
+ {
+  "flightNumber": "4134",
+  "departureAirport": "MXP",
+  "arrivalAirport": "NAP",
+  "arrivalCountry": "ITA",
+  "outboundPrice": 21.49,
+  "returnPrice": 21.49,
+  "departureDateTime": "2027-02-14T16:55:00",
+  "arrivalDateTime": "2027-02-14T18:25:00",
+  "serviceError": null
+ },
+ {
+  "flightNumber": "4124",
+  "departureAirport": "MXP",
+  "arrivalAirport": "NAP",
+  "arrivalCountry": "ITA",
+  "outboundPrice": 21.49,
+  "returnPrice": 21.49,
+  "departureDateTime": "2027-02-14T21:05:00",
+  "arrivalDateTime": "2027-02-14T22:35:00",
+  "serviceError": null
+ }
+]
