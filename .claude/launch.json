@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "lazy-traveler",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": ["run", "lazy-traveler", "serve", "--reload"],
+      "port": 8090
+    }
+  ]
+}

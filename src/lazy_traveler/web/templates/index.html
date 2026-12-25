@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lazy Traveler</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header><h1>Lazy Traveler</h1><span>Cheapest direct round trips from your city</span></header>
+<main>
+  <p class="note">Preview: the search is not connected yet; the results below are sample data from the operator spikes.</p>
+
+  <!-- U1: search form. GET form, so the search lives in the URL (U5). -->
+  <form action="/search" method="get">
+    <div class="field city">
+      <label for="from">From</label>
+      <input id="from" name="from" value="Milan" autocomplete="off" aria-autocomplete="list">
+    </div>
+    <div class="field">
+      <label for="out">Departure</label>
+      <input id="out" name="out" type="date" value="2027-02-14">
+    </div>
+    <div class="field">
+      <label for="back">Return</label>
+      <input id="back" name="back" type="date" value="2027-02-17">
+    </div>
+    <div class="more">
+      <div class="field wide">
+        <label id="out-label">Leave between <span class="hours-value" id="out-value">08:00 – 14:00</span></label>
+        <div class="range" data-range="out" style="--a:8;--b:14">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" name="out_from" min="0" max="24" step="1" value="8" aria-labelledby="out-label" aria-label="Leave between: from" aria-valuetext="08:00">
+          <input type="range" name="out_to" min="0" max="24" step="1" value="14" aria-labelledby="out-label" aria-label="Leave between: to" aria-valuetext="14:00">
+          <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+      </div>
+      <div class="field wide">
+        <label id="back-label">Come back between <span class="hours-value" id="back-value">00:00 – 24:00</span></label>
+        <div class="range" data-range="back" style="--a:0;--b:24">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" name="back_from" min="0" max="24" step="1" value="0" aria-labelledby="back-label" aria-label="Come back between: from" aria-valuetext="00:00">
+          <input type="range" name="back_to" min="0" max="24" step="1" value="24" aria-labelledby="back-label" aria-label="Come back between: to" aria-valuetext="24:00">
+          <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="min_km">At least (km)</label>
+        <input id="min_km" name="min_km" type="number" min="0" max="3000" step="50" value="300">
+      </div>
+      <div class="field">
+        <label for="max">Results</label>
+        <input id="max" name="max" type="number" min="1" max="{{ settings.max_results_cap }}" value="{{ settings.default_max_results }}">
+      </div>
+      <div class="field wide">
+        <label>Transport</label>
+        <div class="types">
+          <label><input type="checkbox" name="types" value="plane" checked> Plane</label>
+          <label><input type="checkbox" name="types" value="train" checked> Train</label>
+          <label><input type="checkbox" name="types" value="bus" checked> Bus</label>
+        </div>
+      </div>
+    </div>
+    <div class="actions"><button type="submit">Search</button></div>
+  </form>
+
+  <!-- U3: per-operator status while the search runs -->
+  <div class="status" aria-live="polite">
+    <strong>Searching 162 destinations…</strong>
+    <span class="chip ok">Ryanair</span>
+    <span class="chip ok">easyJet</span>
+    <span class="chip ok">FlixBus</span>
+    <span class="chip run">Trenitalia 11 of 25</span>
+    <span class="chip ok">Wizz Air</span>
+  </div>
+  <div class="progress"><div></div></div>
+
+  <!-- U2: results, cheapest first. One row per destination city. -->
+  <section aria-label="Results">
+    <article class="trip">
+      <div class="dest"><b>Palermo</b><small>Italy · 890 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 09:30 → 11:10</span>
+          <span class="op"><span class="t plane">Plane</span> Ryanair <span class="where">Milan Malpensa → Palermo</span></span>
+          <a href="#">€15.00 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 19:05 → 20:50</span>
+          <span class="op"><span class="t plane">Plane</span> Ryanair <span class="where">Palermo → Milan Bergamo</span></span>
+          <a href="#">€14.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€29.99</b><small>checked 2 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Tirana</b><small>Albania · 950 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 10:15 → 12:00</span>
+          <span class="op"><span class="t plane">Plane</span> Wizz Air <span class="where">Milan Bergamo → Tirana</span></span>
+          <a href="#" title="Cheapest Wizz Air fare that day">from €19.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 12:40 → 14:25</span>
+          <span class="op"><span class="t plane">Plane</span> Wizz Air <span class="where">Tirana → Milan Bergamo</span></span>
+          <a href="#" title="Cheapest Wizz Air fare that day">from €14.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€34.98</b><small>checked 4 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Rome</b><small>Italy · 480 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 08:10 → 14:05</span>
+          <span class="op"><span class="t bus">Bus</span> FlixBus <span class="where">Milan Lampugnano → Rome Tiburtina</span></span>
+          <a href="#">€6.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 18:00 → 21:10</span>
+          <span class="op"><span class="t train">Train</span> Trenitalia FR 9550 <span class="where">Roma Termini → Milano Centrale</span></span>
+          <a href="#" title="No direct link: search train FR 9550 on trenitalia.com">€29.90 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€38.28</b><small>incl. €1.39 FlixBus fee · checked 1 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Naples</b><small>Italy · 660 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 12:25 → 13:55</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet U2 2867 <span class="where">Milan Malpensa → Naples</span></span>
+          <a href="#">€21.49 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 07:00 → 08:30</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet U2 2862 <span class="where">Naples → Milan Malpensa</span></span>
+          <a href="#">€19.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€41.48</b><small>checked 3 min ago</small></div>
+    </article>
+
+    <article class="trip">
+      <div class="dest"><b>Paris</b><small>France · 640 km</small></div>
+      <div class="legs">
+        <div class="leg">
+          <span class="dir">Out</span>
+          <span class="time">Sun 14 · 22:30 → <b>Mon 15</b> 09:30</span>
+          <span class="op"><span class="t bus">Bus</span> FlixBus <span class="where">Milan Lampugnano → Paris Bercy</span></span>
+          <a href="#">€24.99 ↗</a>
+        </div>
+        <div class="leg">
+          <span class="dir">Back</span>
+          <span class="time">Wed 17 · 06:15 → 07:40</span>
+          <span class="op"><span class="t plane">Plane</span> easyJet <span class="where">Paris Orly → Milan Linate</span></span>
+          <a href="#">€27.99 ↗</a>
+        </div>
+      </div>
+      <div class="total"><b>€54.37</b><small>incl. €1.39 FlixBus fee · checked 2 min ago</small></div>
+    </article>
+  </section>
+
+  <!-- U3: other states, shown here for review -->
+  <h2 class="state">Search finished, some operators had problems</h2>
+  <div class="status">
+    <strong>162 destinations checked.</strong>
+    <span class="chip ok">Ryanair</span><span class="chip ok">easyJet</span><span class="chip ok">FlixBus</span>
+    <span class="chip bad">Trenitalia: 18 of 25 destinations (time limit)</span>
+    <span class="chip bad">Wizz Air is unavailable right now</span>
+  </div>
+
+  <h2 class="state">City autocomplete, after typing "Mil"</h2>
+  <div class="field" style="max-width: 360px; height: 150px">
+    <label for="from2">From</label>
+    <input id="from2" value="Mil" autocomplete="off">
+    <ul class="ac" role="listbox">
+      <li class="sel">Milan <small>Milano, Italy</small></li>
+      <li>Mantua <small>Mantova, Italy</small></li>
+      <li>Messina <small>Italy</small></li>
+    </ul>
+  </div>
+
+  <h2 class="state">Empty state</h2>
+  <div class="empty"><b>No round trips found.</b>Try a smaller minimum distance, wider hours, or other dates.</div>
+
+  <h2 class="state">Error state (input)</h2>
+  <div class="field" style="max-width: 280px">
+    <label for="back2">Return</label>
+    <input id="back2" type="date" value="2027-02-12" aria-invalid="true">
+    <div class="error">The return date must be on or after the departure date.</div>
+  </div>
+
+  <h2 class="state">Error state (all operators failed)</h2>
+  <div class="empty"><b>We couldn't reach the operators right now.</b>Please try again in a few minutes.</div>
+</main>
+<footer>Prices per adult in EUR, before baggage and seat fees. “from” = cheapest fare of the day (Wizz Air). City data © GeoNames (CC BY 4.0) and ISTAT (CC BY 4.0); airports from OurAirports.</footer>
+<script src="/static/range.js"></script>
+</body>
+</html>

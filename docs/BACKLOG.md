@@ -4,13 +4,13 @@ The work from phases 0–7, as tasks that can become GitHub issues. Grouped in
 milestones that each end with something that runs. Every task names the
 design it implements.
 
-## M1 — Project skeleton
+## M1 — Project skeleton ✅ (2026-12-25)
 
-1. Create the package layout, `pyproject.toml`, `uv.lock`, Python 3.13 (Q1, Q2).
-2. ruff and mypy configuration; GitHub Actions workflow (Q2, Q4).
-3. `config.py` with the `LT_` settings (Q5).
-4. FastAPI app with a health endpoint and the static mockup as the home page.
-5. Copy the spike fixtures to `tests/providers/fixtures/`; a fake transport that replays them (Q3).
+1. ✅ Create the package layout, `pyproject.toml`, `uv.lock`, Python 3.13 (Q1, Q2).
+2. ✅ ruff and mypy configuration; GitHub Actions workflow (Q2, Q4).
+3. ✅ `config.py` with the `LT_` settings (Q5).
+4. ✅ FastAPI app with a health endpoint and the static mockup as the home page.
+5. ✅ Copy the spike fixtures to `tests/providers/fixtures/`; a fake transport that replays them (Q3).
 
 ## M2 — Reference data and routes in the app
 

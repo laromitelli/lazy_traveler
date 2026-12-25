@@ -81,7 +81,7 @@ live check confirms it per operator before an adapter is called done.
      shared in-flight requests;
    - validation (P7), one test per rule;
    - autocomplete ranking (Mailand → Milan, `forli` → Forlì).
-2. **Adapter tests** against **saved responses** (the 63 spike fixtures, plus
+2. **Adapter tests** against **saved responses** (the 52 spike fixtures, plus
    new ones as needed): each adapter parses them into the expected `Leg`s,
    and maps bad input to the right error (`FormatChanged` on a changed
    shape, `Blocked` on 403/429). A fake transport replays the files, so CI
