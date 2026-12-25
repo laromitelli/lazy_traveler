@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · Lazy Traveler{% endblock %}
+{% block head %}{% if stream_url %}<noscript><meta http-equiv="refresh" content="0; url={{ wait_url }}"></noscript>{% endif %}{% endblock %}
+{% block main %}
+{% include "_form.html" %}
+<div id="results"{% if stream_url %} data-stream="{{ stream_url }}" data-wait="{{ wait_url }}"{% endif %}>
+{% if snap %}{% include "_results.html" %}{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/stream.js"></script>{% endblock %}

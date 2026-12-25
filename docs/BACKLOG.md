@@ -38,12 +38,12 @@ design it implements.
 21. ✅ Budget: caps per operator, ranking, 500 requests / 60 s, status per operator (P4).
 22. ✅ In-memory price cache with stale-while-refresh and in-flight sharing (P5).
 
-## M5 — Web interface
+## M5 — Web interface ✅ (2026-12-25)
 
-23. Templates from the mockup: form with range bars, results, states (U1–U3).
-24. `/search` page and `/search/stream` with server-sent events; works without JavaScript (U5, D6).
-25. Booking links per operator; Trenitalia fallback text (S1–S6).
-26. `/status` page: per-operator health and last route refresh (I5).
+23. ✅ Templates from the mockup: form with range bars, results, states (U1–U3).
+24. ✅ `/search` page and `/search/stream` with server-sent events; works without JavaScript (U5, D6).
+25. ✅ Booking links per operator; Trenitalia fallback text (S1–S6).
+26. ✅ `/status` page: per-operator health and last route refresh (I5).
 
 ## M6 — On the Pi (each step with the user's OK)
 

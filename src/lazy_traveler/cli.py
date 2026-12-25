@@ -120,7 +120,6 @@ def search(args: argparse.Namespace) -> None:
         try:
             async for snap in searcher.search(query):
                 if not snap.final:
-                    print(f"  ... {len(snap.trips)} trips after {snap.seconds:.1f} s", flush=True)
                     continue
                 for i, t in enumerate(snap.trips, 1):
                     print(f"{i:>3}. {t.city_name:<22} {t.distance_km:>5.0f} km  €{t.total_eur}")

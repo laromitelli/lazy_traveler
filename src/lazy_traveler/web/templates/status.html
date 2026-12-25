@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Status · Lazy Traveler{% endblock %}
+{% block main %}
+<h2>Operators</h2>
+<table class="grid">
+  <tr><th>Operator</th><th>State</th><th>Requests since start</th><th>Last success</th><th>Last error</th><th>Routes</th><th>Last route refresh</th></tr>
+  {% for o in operators %}
+  <tr><td>{{ o.name }}</td><td><span class="chip {{ 'ok' if o.state == 'ok' else 'bad' }}">{{ o.state }}</span>{% if o.until %} until {{ o.until }}{% endif %}</td>
+      <td>{{ o.requests }}</td><td>{{ o.last_success or '—' }}</td><td>{{ o.last_error or '—' }}</td>
+      <td>{{ o.routes }}</td>
+      <td>{% if o.refresh %}{{ o.refresh.finished or o.refresh.started }} · {{ o.refresh.status }} · {{ o.refresh.routes_found }} routes{% else %}—{% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p class="note">Price cache: {{ cache_entries }} entries. Starting cities: {{ starting_cities }}. Version {{ version }}.</p>
+{% endblock %}

@@ -1,0 +1,57 @@
+{# U1: search form. GET form, so the search lives in the URL (U5). #}
+{% macro error(name) %}{% if errors and errors.get(name) %}<div class="error" id="{{ name }}-error">{{ errors[name] }}</div>{% endif %}{% endmacro %}
+{% macro invalid(name) %}{% if errors and errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-error"{% endif %}{% endmacro %}
+{% macro range(prefix, label) %}
+      <div class="field wide">
+        <label id="{{ prefix }}-label">{{ label }} <span class="hours-value" id="{{ prefix }}-value">{{ hours_text(form[prefix ~ '_from'], form[prefix ~ '_to']) }}</span></label>
+        <div class="range" data-range="{{ prefix }}" style="--a:{{ form[prefix ~ '_from'] }};--b:{{ form[prefix ~ '_to'] }}">
+          <div class="track"></div><div class="fill"></div>
+          <input type="range" name="{{ prefix }}_from" min="0" max="24" step="1" value="{{ form[prefix ~ '_from'] }}" aria-label="{{ label }}: from"{{ invalid(prefix ~ '_from') }}>
+          <input type="range" name="{{ prefix }}_to" min="0" max="24" step="1" value="{{ form[prefix ~ '_to'] }}" aria-label="{{ label }}: to">
+          <div class="ticks"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+        </div>
+        {{ error(prefix ~ '_from') }}
+      </div>
+{% endmacro %}
+  <form action="/search" method="get" novalidate>
+    <div class="field city">
+      <label for="from">From</label>
+      <input id="from" name="from" value="{{ form['from'] }}" placeholder="Milan" required autocomplete="off" role="combobox"
+             aria-autocomplete="list" aria-controls="from-list" aria-expanded="false"{{ invalid('from') }}>
+      <ul class="ac" id="from-list" role="listbox" aria-label="Starting cities" hidden></ul>
+      {{ error('from') }}
+    </div>
+    <div class="field">
+      <label for="out">Departure</label>
+      <input id="out" name="out" type="date" value="{{ form['out'] }}" min="{{ today }}" required{{ invalid('out') }}>
+      {{ error('out') }}
+    </div>
+    <div class="field">
+      <label for="back">Return</label>
+      <input id="back" name="back" type="date" value="{{ form['back'] }}" min="{{ today }}" required{{ invalid('back') }}>
+      {{ error('back') }}
+    </div>
+    <div class="more">
+{{ range('out', 'Leave between') }}
+{{ range('back', 'Come back between') }}
+      <div class="field">
+        <label for="min_km">At least (km)</label>
+        <input id="min_km" name="min_km" type="number" min="0" max="3000" step="50" value="{{ form['min_km'] }}"{{ invalid('min_km') }}>
+        {{ error('min_km') }}
+      </div>
+      <div class="field">
+        <label for="max">Results</label>
+        <input id="max" name="max" type="number" min="1" max="{{ settings.max_results_cap }}" value="{{ form['max'] }}"{{ invalid('max') }}>
+        {{ error('max') }}
+      </div>
+      <div class="field wide">
+        <label>Transport</label>
+        <div class="types">
+          {% for t in ['plane', 'train', 'bus'] %}<label><input type="checkbox" name="types" value="{{ t }}"{% if t in form['types'] %} checked{% endif %}> {{ t|capitalize }}</label>
+          {% endfor %}
+        </div>
+        {{ error('types') }}
+      </div>
+    </div>
+    <div class="actions"><button type="submit">Search</button></div>
+  </form>

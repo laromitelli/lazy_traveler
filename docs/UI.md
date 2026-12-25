@@ -126,6 +126,33 @@ One card per **destination city**, cheapest first:
 - Without JavaScript, the page waits for the whole search and renders the
   final list (slower, but it works).
 
+## As built in M5
+
+- Templates: `base.html`, `index.html`, `search.html`, `_form.html` (also
+  shows the submitted values and errors under each field), `_results.html`
+  (chips, progress bar, cards and empty states; rendered whole for the page
+  and for every streamed update) and `status.html`. Formatting lives in
+  `web/render.py`.
+- `/search` returns at once with the form filled in, then
+  `static/stream.js` opens `/search/stream` (same parameters). Events:
+  `results` (at most 3 a second) and `done`; each carries the whole results
+  block. If the stream drops before `done`, the page loads the
+  no-JavaScript version instead of reconnecting, because a reconnect would
+  start the search again.
+- Without JavaScript, a `<noscript>` refresh loads `/search?wait=1&...`,
+  which waits for the whole search.
+- An input error returns HTTP 400 with the messages under the fields.
+- Hubs go on their own line under the operator on every width, because
+  mixed airports (out from Bergamo, back to Malpensa) must stay visible.
+- Operators with no route from the starting city get no chip, unless they
+  had a problem.
+- `/status` shows each operator's state (ok, blocked, paused, disabled),
+  requests since start, last success and error, route count and last route
+  refresh, plus the size of the price cache.
+- First live run in the browser: Milan, 20 → 23 Jan 2027, at least 300 km.
+  It checked 183 destinations in about 30 s, and the repeat was instant from
+  the cache.
+
 ## Not in v1
 
 Logos (operator names in text avoid trademark questions), sorting other than

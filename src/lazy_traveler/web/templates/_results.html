@@ -1,0 +1,33 @@
+{# U2 and U3: status chips, progress, and one card per destination city. Rendered whole for the page and
+   for every streamed update. #}
+<div class="status" aria-live="polite">
+  {% if snap.final %}<strong>{{ snap.destinations }} destinations checked.</strong>
+  {% elif snap.destinations %}<strong>Searching {{ snap.destinations }} destinations…</strong>
+  {% else %}<strong>Searching…</strong>{% endif %}
+  {% for st in shown(snap.statuses) %}{% set c = chip(st, snap.final) %}<span class="chip {{ c[0] }}">{{ c[1] }}</span>
+  {% endfor %}
+</div>
+{% if not snap.final %}<div class="progress"><div style="width: {{ progress(snap) }}%"></div></div>{% endif %}
+<section aria-label="Results">
+{% for t in snap.trips %}
+  <article class="trip">
+    <div class="dest"><b>{{ t.city_name }}</b><small>{{ country_name(t.country) }} · {{ t.distance_km|round|int }} km</small></div>
+    <div class="legs">
+    {% for leg in [t.out, t.back] %}{% set l = link(leg) %}
+      <div class="leg">
+        <span class="dir">{{ 'Out' if leg.direction == 'out' else 'Back' }}</span>
+        <span class="time">{{ leg_time(leg) }}</span>
+        <span class="op"><span class="t {{ leg.type }}">{{ leg.type|capitalize }}</span> {{ operator_label(leg) }} <span class="where" title="{{ leg.from_hub }} → {{ leg.to_hub }}">{{ leg.from_hub }} → {{ leg.to_hub }}</span></span>
+        <a href="{{ l[0] }}" title="{{ l[1] }}" target="_blank" rel="noopener noreferrer">{{ price_label(leg) }} ↗</a>
+      </div>
+    {% endfor %}
+    </div>
+    <div class="total"><b>{{ euro(t.total_eur) }}</b><small>{% if fee_note(t) %}{{ fee_note(t) }} · {% endif %}{{ checked_ago(t) }}</small></div>
+  </article>
+{% endfor %}
+</section>
+{% if snap.final and not snap.trips %}
+  {% if all_failed(snap) %}<div class="empty"><b>We couldn't reach the operators right now.</b>Please try again in a few minutes.</div>
+  {% elif snap.destinations == 0 %}<div class="empty"><b>No destinations to check.</b>No direct routes from this city match the minimum distance and transport types.</div>
+  {% else %}<div class="empty"><b>No round trips found.</b>Try a smaller minimum distance, wider hours, or other dates.</div>{% endif %}
+{% endif %}

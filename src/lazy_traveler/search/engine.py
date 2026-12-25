@@ -43,6 +43,7 @@ class Snapshot:
     final: bool = False
     seconds: float = 0.0
     requests: int = 0
+    destinations: int = 0  # destination cities planned, over all operators
 
 
 @dataclass
@@ -168,7 +169,6 @@ class Searcher:
                 start(plan, req)
 
         statuses = [p.status for p in plans]
-        best: list[Trip] = []
         try:
             while tasks:
                 left = deadline - self.clock()
@@ -177,11 +177,16 @@ class Searcher:
                 done, _ = await asyncio.wait(list(tasks), timeout=left, return_when=asyncio.FIRST_COMPLETED)
                 for t in done:
                     del tasks[t]
-                now = ranked(pair((x for ls in legs_by_key.values() for x in ls), s, cities,
-                                  self.settings.same_day_gap_min).values(), s.max_results)  # fmt: skip
-                if done and now != best:
-                    best = now
-                    yield Snapshot(best, statuses, seconds=self.clock() - t0, requests=budget.used)
+                if done:  # also when only the progress moved: the page shows it
+                    now = ranked(pair((x for ls in legs_by_key.values() for x in ls), s, cities,
+                                      self.settings.same_day_gap_min).values(), s.max_results)  # fmt: skip
+                    yield Snapshot(
+                        now,
+                        statuses,
+                        seconds=self.clock() - t0,
+                        requests=budget.used,
+                        destinations=len(cities),
+                    )
         finally:
             for t, plan in tasks.items():  # time limit: give up on what's left
                 t.cancel()
@@ -193,7 +198,14 @@ class Searcher:
             finish(p.status, self.clients[p.operator])
         final = ranked(pair((x for ls in legs_by_key.values() for x in ls), s, cities,
                             self.settings.same_day_gap_min).values(), s.max_results)  # fmt: skip
-        yield Snapshot(final, statuses, final=True, seconds=self.clock() - t0, requests=budget.used)
+        yield Snapshot(
+            final,
+            statuses,
+            final=True,
+            seconds=self.clock() - t0,
+            requests=budget.used,
+            destinations=len(cities),
+        )
 
     async def _one(self, plan: Plan, req: Request, budget: Budget, legs_by_key: dict[str, list[Leg]],
                    start: Callable[[Plan, Request], None],

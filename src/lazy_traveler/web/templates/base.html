@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Lazy Traveler{% endblock %}</title>
+<link rel="stylesheet" href="/static/app.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<header><h1><a href="/">Lazy Traveler</a></h1><span>Cheapest direct round trips from your city</span></header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>Prices per adult in EUR, before baggage and seat fees. “from” = cheapest fare of the day (Wizz Air);
+“≈” = converted from another currency (easyJet). Prices come from the operators’ sites and may change; check before booking.
+City data © <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0) and <a href="https://www.istat.it/">ISTAT</a> (CC BY 4.0);
+airports from <a href="https://ourairports.com/">OurAirports</a>. <a href="/status">Status</a></footer>
+<script src="/static/range.js"></script>
+<script src="/static/cities.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

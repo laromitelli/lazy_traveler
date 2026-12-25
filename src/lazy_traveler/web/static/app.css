@@ -104,3 +104,15 @@
     .leg a { grid-column: 3; grid-row: 1 / 3; white-space: nowrap; }
     .dest small { white-space: nowrap; }
   }
+
+/* M5 */
+header h1 a { color: inherit; text-decoration: none; }
+.error-box { margin-top: 8px; }
+.progress div { transition: width .3s; }
+table.grid { border-collapse: collapse; width: 100%; background: var(--card); font-size: 14px; }
+table.grid th, table.grid td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+footer a { color: inherit; }
+/* the hubs matter (mixed airports): on their own line under the operator, never cut */
+.op { flex-wrap: wrap; row-gap: 0; }
+.op span.where { flex-basis: 100%; white-space: normal; font-size: 12.5px; }
+.leg { padding: 2px 0; }
