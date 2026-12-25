@@ -28,7 +28,7 @@ or change.
 | D6 | Search execution | **Synchronous with streaming results**: the page shows trips as operators answer, rather than waiting for the slowest one. Alternative: background job + polling. | ✅ |
 | D7 | Packaging and deployment | **Docker Compose** on the Pi (ARM64 images), so the same setup moves to phase 2. | ✅ |
 | D8 | Public exposure (phase 2) | **Cloudflare Tunnel** (no open ports at home, free HTTPS) or a reverse proxy (Caddy) with port forwarding and dynamic DNS. | ✅ |
-| D9 | Geographic scope of the city table | Start with **Italy + main European destinations** served by the six operators from Italian cities. | ✅ |
+| D9 | Geographic scope of the city table | Start with **Italy + main European destinations** served by the six operators from Italian cities. **Starting cities:** the Italian comuni capoluogo served by Trenitalia (see [REFERENCE_DATA.md](REFERENCE_DATA.md)). | ✅ |
 | D10 | Language of the UI | **English** only. City names in English (e.g. Milan, Rome), with local names accepted in the autocomplete (Milano, Roma). | ✅ |
 
 ---
@@ -84,12 +84,12 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| R1 | Define the **city table schema**: id, English name, local name and aliases (e.g. Milan / Milano), country, latitude/longitude, time zone. | ⬜ |
-| R2 | Define the **hub schema**: id, city, type (airport / station / bus stop), name, coordinates, and the code each operator uses for it (IATA, Trenitalia station id, Italo station code, FlixBus city/stop id). | ⬜ |
-| R3 | Choose a source for airports (e.g. OurAirports open data) and for stations/stops (operator station lists from the spikes). | ⬜ |
-| R4 | Define how hubs are assigned to cities, including edge cases: BGY "Milan Bergamo" belongs to Milan or Bergamo? Treviso for Venice? Write the rule (e.g. operator naming + max distance) and a manual override list. | ⬜ |
+| R1 | Define the **city table schema**: id, English name, local name and aliases (e.g. Milan / Milano), country, latitude/longitude, time zone. **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
+| R2 | Define the **hub schema**: id, city, type (airport / station / bus stop), name, coordinates, and the code each operator uses for it (IATA, Trenitalia station id, Italo station code, FlixBus city/stop id). **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
+| R3 | Choose a source for airports (e.g. OurAirports open data) and for stations/stops (operator station lists from the spikes). **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
+| R4 | Define how hubs are assigned to cities, including edge cases: BGY "Milan Bergamo" belongs to Milan or Bergamo? Treviso for Venice? Write the rule (e.g. operator naming + max distance) and a manual override list. **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
 | R5 | Build the first version of the table for the scope chosen in D9, and check it by hand for the main cities. | ⬜ |
-| R6 | Choose how distance is computed for the minimum distance filter: straight line (haversine) between **city** coordinates. | ⬜ |
+| R6 | Choose how distance is computed for the minimum distance filter: straight line (haversine) between **city** coordinates. **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
 
 ---
 
