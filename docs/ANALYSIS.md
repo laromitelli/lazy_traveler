@@ -108,14 +108,14 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| P1 | Define the **provider adapter interface**: `routes(hub)`, `prices(from_hub, to_hub, date)` (and a batch/"anywhere" variant where supported), common result model, error types (blocked, timeout, changed format). | ⬜ |
-| P2 | Define the **common connection model**: operator, type, from/to hub, departure/arrival with time zone, duration, price in EUR, booking link, fetched-at time. | ⬜ |
-| P3 | Define the **search algorithm** step by step: hubs of the city → reachable destinations (route network) → distance filter → price requests (outbound + return) → hour filters → per destination, cheapest outbound + cheapest return → sort by total → top *max results*. | ⬜ |
-| P4 | Define the **request budget** per search and per operator (concurrency, rate limit, timeouts), based on the spike results. Decide what happens when a search would exceed it (e.g. prioritise closer or more popular destinations). | ⬜ |
-| P5 | Define the **price cache**: key (operator, from hub, to hub, date), TTL (10–15 min to start), and whether a search can return cached prices while refreshing in the background. | ⬜ |
-| P6 | Define behaviour when an operator fails: results from the others are still shown, with a notice ("Wizz Air is unavailable right now"). | ⬜ |
-| P7 | Define input validation rules: return date ≥ departure date, dates not in the past, hour ranges valid, at least one transport type, max results between 1 and the cap (100), minimum distance ≥ 0. | ⬜ |
-| P8 | Currency: confirm all six operators can return EUR. If some return another currency for some routes (e.g. Wizz Air outside the euro zone), decide how to convert. | ⬜ |
+| P1 | Define the **provider adapter interface**: `routes(hub)`, `prices(from_hub, to_hub, date)` (and a batch/"anywhere" variant where supported), common result model, error types (blocked, timeout, changed format). **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P2 | Define the **common connection model**: operator, type, from/to hub, departure/arrival with time zone, duration, price in EUR, booking link, fetched-at time. **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P3 | Define the **search algorithm** step by step: hubs of the city → reachable destinations (route network) → distance filter → price requests (outbound + return) → hour filters → per destination, cheapest outbound + cheapest return → sort by total → top *max results*. **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P4 | Define the **request budget** per search and per operator (concurrency, rate limit, timeouts), based on the spike results. Decide what happens when a search would exceed it (e.g. prioritise closer or more popular destinations). **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P5 | Define the **price cache**: key (operator, from hub, to hub, date), TTL (10–15 min to start), and whether a search can return cached prices while refreshing in the background. **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P6 | Define behaviour when an operator fails: results from the others are still shown, with a notice ("Wizz Air is unavailable right now"). **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P7 | Define input validation rules: return date ≥ departure date, dates not in the past, hour ranges valid, at least one transport type, max results between 1 and the cap (100), minimum distance ≥ 0. **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
+| P8 | Currency: confirm all six operators can return EUR. If some return another currency for some routes (e.g. Wizz Air outside the euro zone), decide how to convert. **Designed** in [SEARCH.md](SEARCH.md). | 🟨 |
 
 ---
 
