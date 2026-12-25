@@ -111,9 +111,14 @@ Licences still to be confirmed against each source's current terms (L1/L4).
 
 **Rule:** an airport's primary city is the city the operators sell it as,
 if the airport is **at most 75 km** from that city's centre (limit confirmed
-2026-12-25). Otherwise it
-belongs to the nearest city it is named after. The city it physically sits in
-gets an `also` link when that city is in our table.
+2026-12-25). "Sold as" is the **first city named** in the operator's airport
+name, trying Ryanair, then Wizz Air, then easyJet ("Venice Treviso" → Venice,
+"Bologna Forlì-Ravenna" → Bologna, "Salerno (Naples)" → Salerno). Otherwise it
+belongs to the city it sits in (within 20 km). The city it physically sits in
+gets an `also` link. If there is no GeoNames city within 20 km (small islands,
+resorts: Mykonos, Figari, Hahn), the airport becomes its own city, named after
+the operator's airport name without the far-away city ("Frankfurt Hahn" →
+Hahn).
 
 Distances measured from the spike data:
 
@@ -154,16 +159,23 @@ Afragola) and more than one bus stop. The design treats them the same way:
 
 Only ambiguous names need a manual decision (e.g. "Nizza" is not Nice).
 
-Every exception and every hand-picked code lives in one reviewed file,
-`data/overrides.yaml`, applied after the generated data:
+Every exception and every hand-picked code lives in reviewed files in
+`data/curated/`, applied after the generated data (built in R5; CSV rather
+than YAML, so the build needs only the standard library):
 
-```yaml
-hub_city:
-  - {hub: apt:HHN, city: hahn, role: primary}      # 103 km from Frankfurt
-operator_location:
-  - {operator: trenitalia, code: "830001650", city: milan, level: city}
-  - {operator: trenitalia, code: "830008349", city: rome, level: city}
-```
+- `trenitalia.csv`: every Trenitalia id per capoluogo, with `verified` 1/0 and
+  a note (e.g. "another town with a similar name", "minor station").
+- `hub_city_overrides.csv`: `hub_id,geonames_id,role,note`, to force a hub's
+  city. Empty in the first build: the rule above needed no exceptions.
+
+**Trenitalia ids, as built:** 27 starting cities have a "Tutte le stazioni" id.
+The others use their main station, plus a second one only when it is on a
+different line (Como Lago, Varese Nord, Novara Nord, Caltanissetta Xirbi,
+Pescara Porta Nuova, Potenza Superiore, Prato Porta al Serraglio). Minor halts
+are kept in the file with `verified=0`: each extra station adds a full set of
+searches, and Trenitalia is already the slowest operator (S4). An id counts as
+verified only if a probe search finds a **train**: FrecciaLink or replacement
+buses do not count, since v1 has direct trips only.
 
 ## Distance (R6)
 
@@ -186,18 +198,20 @@ whichever airports are used. The result list shows this distance.
   the route network. Expected to be mostly Europe, plus North Africa and the
   Middle East (e.g. Marrakech, Sharm El Sheikh from the spikes).
 
-Build steps (R5, next):
+Build steps (R5, built: see [data/README.md](../data/README.md) and the
+review report [data/REVIEW.md](../data/REVIEW.md)):
 
 1. Load GeoNames cities for the countries the five operators serve.
 2. Load airports (OurAirports), keep those in any operator's list, assign them
    with the R4 rule.
-3. Load FlixBus cities from `reachable` for each starting city, match by name
-   and distance.
-4. Add Trenitalia ids by hand for the starting cities (the capoluoghi) and the
-   candidate destinations, verify each with a probe search. Capoluoghi where
+3. Load FlixBus city ids for each starting city (autocomplete, nearest within
+   25 km). FlixBus and Trenitalia **destination** codes come with the route
+   network (Phase 4), since they depend on what is reachable.
+4. Add Trenitalia ids by hand for the starting cities (the capoluoghi),
+   verify each with a probe search. Capoluoghi where
    no Trenitalia id works are listed in the review report and set
    `is_origin = false`.
-5. Apply `data/overrides.yaml`.
+5. Apply `data/curated/hub_city_overrides.csv`.
 6. Write the SQLite file and a **review report**: unmatched codes, cities
    matched by distance only, hubs near the 75 km limit.
 7. Check the main cities by hand (Milan, Rome, Venice, Naples, Turin, Bologna,
@@ -211,3 +225,18 @@ Build steps (R5, next):
 - **Several stations per city:** a city can have several train stations and
   bus stops, like several airports; all of them are searched and legs are
   paired by city (2026-12-25).
+
+## First build results (R5, 2026-12-25)
+
+- 119 capoluoghi; **105 starting cities**. 14 are not: 6 Sardinian ones have no
+  Trenitalia station; Aosta, Avellino, Campobasso, Carbonia, Iglesias, Fermo,
+  Matera and Urbino are reached by Trenitalia only with a bus first leg.
+- 438 cities, 325 airports, 85 stations; codes: Ryanair 224, Wizz Air 192,
+  easyJet 167, Trenitalia 112, FlixBus 95.
+- Florence has no airport: no v1 operator flies to FLR, and Pisa (69 km) is
+  sold as Pisa.
+- 24 capoluoghi are not on FlixBus (most of Sardinia, Pavia, Latina, Lecco, ...).
+- Station hubs have no coordinates yet (the Trenitalia lookup returns none);
+  not needed, since distance is between city centres.
+- Non-Italian cities have their English name as `name_local`; their local
+  names are in `aliases` (München, Wien), which is what the autocomplete needs.

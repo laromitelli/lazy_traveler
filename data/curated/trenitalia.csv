@@ -1,0 +1,206 @@
+istat,city,code,name,level,verified,probe_status,probe_solutions,probe_by_train,note
+084001,Agrigento,830012213,Agrigento Bassa,hub,0,200,9,9,"minor station: not searched, to keep requests low"
+084001,Agrigento,830012216,Agrigento Centrale,hub,1,200,9,9,
+084001,Agrigento,830014704,AGRIGENTO SCUOLE,hub,0,400,0,0,
+084001,Agrigento,830013905,AGRIGENTO VALLE DEI TEMPLI,hub,0,400,0,0,
+006003,Alessandria,830000470,Alessandria,hub,1,200,10,10,
+042002,Ancona,830007120,Ancona ( Tutte Le Stazioni ),city,1,200,10,10,
+110001,Andria,830055021,ANDRIA C.LE,hub,0,400,0,0,
+110001,Andria,830055111,ANDRIA NORD,hub,0,400,0,0,
+110001,Andria,830055025,ANDRIA SUD,hub,1,200,10,10,
+007003,Aosta,830000137,Aosta,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+051002,Arezzo,830006915,Arezzo,hub,1,200,10,10,
+051002,Arezzo,830006086,AREZZO CASELLO 1,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+051002,Arezzo,830034002,AREZZO PESCAIOLA,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+051002,Arezzo,830006064,AREZZO VIA CHIARI,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+044007,Ascoli Piceno,830007550,Ascoli Piceno,hub,1,200,10,10,
+005005,Asti,830000462,Asti,hub,1,200,10,10,
+064008,Avellino,830009514,Avellino,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+072006,Bari,830011699,Bari ( Tutte Le Stazioni ),city,1,200,10,10,
+110002,Barletta,830011108,Barletta,hub,1,200,10,10,
+110002,Barletta,830055023,BARLETTA CENTRALE FNB,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+110002,Barletta,830055022,BARLETTA SCALO,hub,0,400,0,0,
+025006,Belluno,830002559,Belluno,hub,1,200,10,10,
+062008,Benevento,830009999,Benevento ( Tutte Le Stazioni ),city,1,200,10,9,
+016024,Bergamo,830001529,Bergamo,hub,1,200,10,10,
+096004,Biella,830000070,Biella S. Paolo,hub,1,200,10,10,
+037006,Bologna,830005999,Bologna ( Tutte Le Stazioni ),city,1,200,10,10,
+021008,Bolzano,830002026,Bolzano Bozen,hub,1,200,10,10,
+021008,Bolzano,830000014,Bolzano Novarese,hub,0,200,3,3,another town with a similar name
+021008,Bolzano,830002226,Bolzano Sud Bozen Sud,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+017029,Brescia,830014922,Brescia (tutte Le Stazioni),city,1,200,10,9,
+074001,Brindisi,830013556,Brindisi ( Tutte Le Stazioni ),city,1,200,10,10,
+118006,Cagliari,830014769,Cagliari (tutte Le Stazioni),city,1,200,8,8,
+085004,Caltanissetta,830012381,Caltanissetta Centrale,hub,1,200,10,10,
+085004,Caltanissetta,830012380,Caltanissetta Xirbi,hub,1,200,10,10,
+070006,Campobasso,830009459,Campobasso,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+119003,Carbonia,830013703,Carbonia Serbariu,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+045003,Carrara,830006005,Carrara-Avenza,hub,1,200,10,10,
+061022,Caserta,830009211,Caserta,hub,1,200,10,10,
+061022,Caserta,830014588,Caserta Reggia,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+061022,Caserta,830013932,CASERTAVECCHIA,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+087015,Catania,830012796,Catania ( Tutte Le Stazioni ),city,1,200,10,10,
+079023,Catanzaro,830013553,Catanzaro (tutte Le Stazioni),city,1,200,10,10,
+040007,Cesena,830005066,Cesena,hub,1,200,10,10,
+040007,Cesena,830005815,Cesenatico,hub,0,200,10,10,another town with a similar name
+069022,Chieti,830007712,Chieti,hub,1,200,10,10,
+069022,Chieti,830014811,CHIETI ALTA,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+069022,Chieti,830007025,Chieti-Madonna Delle Piane,hub,0,200,10,9,"minor station: not searched, to keep requests low"
+013075,Como,830025434,Como Borghi,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+013075,Como,830025432,Como Camerlata,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+013075,Como,830025435,Como Lago,hub,1,200,10,10,
+013075,Como,830001307,Como S. Giovanni,hub,1,200,10,10,
+078045,Cosenza,830011910,Cosenza,hub,1,200,10,10,
+078045,Cosenza,830014840,COSENZA AUTOSTAZIONE,hub,0,400,0,0,
+078045,Cosenza,830054253,COSENZA CAMPANELLA,hub,0,400,0,0,
+078045,Cosenza,830054309,COSENZA CASALI,hub,0,400,0,0,
+078045,Cosenza,830054310,COSENZA CENTRO,hub,0,400,0,0,
+078045,Cosenza,830054252,COSENZA MONACO,hub,0,400,0,0,
+019036,Cremona,830001915,Cremona,hub,1,200,10,10,
+101010,Crotone,830014917,Crotone (tutte Le Stazioni),city,1,200,10,10,
+004078,Cuneo,830000610,Cuneo,hub,1,200,10,10,
+086009,Enna,830012238,Enna,hub,1,200,10,10,
+109006,Fermo,830013879,FERMO CITTA',hub,0,200,10,0,only buses (FrecciaLink) in the probe
+038008,Ferrara,830005712,Ferrara,hub,1,200,10,6,
+038008,Ferrara,830033016,Ferrara Citta' Del Ragazzo,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+038008,Ferrara,830005196,Ferrara Via Boschetto,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+048017,Firenze,830006998,Firenze ( Tutte Le Stazioni ),city,1,200,10,9,
+071024,Foggia,830011100,Foggia,hub,1,200,10,7,
+040012,Forlì,830005059,Forli,hub,1,200,10,10,
+040012,Forlì,830005065,Forlimpopoli-Bertinoro,hub,0,200,10,10,another town with a similar name
+060038,Frosinone,830008662,Frosinone,hub,1,200,10,10,
+060038,Frosinone,830013939,FROSINONE CENTRO,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+010025,Genova,830004999,Genova ( Tutte Le Stazioni ),city,1,200,10,10,
+031007,Gorizia,830003304,Gorizia Centrale,hub,1,200,10,10,
+053011,Grosseto,830006039,Grosseto,hub,1,200,10,10,
+119009,Iglesias,830012950,Iglesias,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+008031,Imperia,830004523,Imperia,hub,1,200,10,10,
+094023,Isernia,830009053,Isernia,hub,1,200,10,5,
+066049,L'Aquila,830007414,L'Aquila,hub,1,200,10,8,
+066049,L'Aquila,830007431,L'Aquila Campo Di Pile,hub,0,200,10,8,"minor station: not searched, to keep requests low"
+066049,L'Aquila,830013953,L'AQUILA CENTRO,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+066049,L'Aquila,830013954,L'AQUILA COLLEMAGGIO,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+066049,L'Aquila,830007417,L'Aquila S.Gregorio,hub,0,200,5,5,"minor station: not searched, to keep requests low"
+066049,L'Aquila,830007415,L'Aquila Sassa N.s.i.,hub,0,200,2,0,only buses (FrecciaLink) in the probe
+011015,La Spezia,830006000,La Spezia Centrale,hub,1,200,10,10,
+011015,La Spezia,830006004,La Spezia Migliarina,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+116010,Lanusei,,,,0,,,,no candidate found; candidates seen: 
+059011,Latina,830008608,Latina,hub,1,200,10,10,
+075035,Lecce,830013555,Lecce ( Tutte Le Stazioni ),city,1,200,10,9,
+097042,Lecco,830001520,Lecco,hub,1,200,10,10,
+097042,Lecco,830001522,Lecco Maggianico,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+049009,Livorno,830006725,Livorno Centrale,hub,1,200,10,10,
+049009,Livorno,830000237,Livorno Ferraris,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+098031,Lodi,830001825,Lodi,hub,1,200,10,10,
+046017,Lucca,830006404,Lucca,hub,1,200,10,10,
+043023,Macerata,830007307,Macerata,hub,1,200,10,10,
+043023,Macerata,835018731,MACERATA CAMPANIA,hub,0,400,0,0,
+043023,Macerata,830007313,Macerata Fontescodella,hub,0,200,8,8,"minor station: not searched, to keep requests low"
+020030,Mantova,830002336,Mantova,hub,1,200,10,10,
+020030,Mantova,830002380,Mantova Frassine,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+045010,Massa,830006009,Massa Centro,hub,1,200,10,10,
+045010,Massa,835018742,MASSA DI SOMMA,hub,0,400,0,0,
+045010,Massa,835118153,MASSA E COZZILE,hub,0,400,0,0,
+045010,Massa,835018743,MASSA LUBRENSE,hub,0,400,0,0,
+045010,Massa,830035119,MASSA MARTANA,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+045010,Massa,830033010,Massafiscaglia,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+077014,Matera,830013941,Matera (tutte Le Stazioni),city,0,200,1,0,only buses (FrecciaLink) in the probe
+083048,Messina,830012301,Messina Centrale,hub,1,200,10,10,
+083048,Messina,830012300,Messina Marittima,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+015146,Milano,830001650,Milano ( Tutte Le Stazioni ),city,1,200,10,10,
+036023,Modena,830005032,Modena,hub,1,200,10,10,
+036023,Modena,830014834,MODENA AUTOSTAZIONE,hub,0,400,0,0,
+036023,Modena,830005188,Modena Piazza Manzoni,hub,0,200,10,8,"minor station: not searched, to keep requests low"
+036023,Modena,830090666,Modena Policlinico,hub,0,200,10,8,"minor station: not searched, to keep requests low"
+108033,Monza,830001322,Monza,hub,1,200,10,10,
+108033,Monza,830001480,Monza Sobborghi,hub,0,200,10,8,"minor station: not searched, to keep requests low"
+063049,Napoli,830009993,Napoli ( Tutte Le Stazioni ),city,1,200,10,9,
+003106,Novara,830000248,Novara,hub,1,200,10,10,
+003106,Novara,830025649,Novara Nord,hub,1,200,10,8,
+003106,Novara,830012039,Novara-Montalbano-Furnari,hub,0,200,10,10,another town with a similar name
+114027,Nuoro,,,,0,,,,no candidate found; candidates seen: 
+113017,Olbia,830014764,Olbia ( Tutte Le Stazioni ),city,1,200,6,6,
+115045,Oristano,830012878,Oristano,hub,1,200,10,10,
+028060,Padova,830002581,Padova,hub,1,200,10,10,
+028060,Padova,830014973,PADOVA AUTOSTAZIONE,hub,0,200,10,10,bus station
+082053,Palermo,830012792,Palermo ( Tutte Le Stazioni ),city,1,200,10,10,
+034027,Parma,830005014,Parma,hub,1,200,10,10,
+018110,Pavia,830001860,Pavia,hub,1,200,10,10,
+018110,Pavia,830001861,Pavia Porta Garibaldi,hub,0,200,10,6,"minor station: not searched, to keep requests low"
+054039,Perugia,830014924,Perugia (tutte Le Stazioni),city,1,200,10,10,
+041044,Pesaro,830007104,Pesaro,hub,1,200,10,10,
+068028,Pescara,830007810,Pescara Centrale,hub,1,200,10,10,
+068028,Pescara,830007811,Pescara Porta Nuova,hub,1,200,10,10,
+068028,Pescara,830007812,Pescara S.Marco,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+068028,Pescara,830007019,Pescara Tribunale,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+033032,Piacenza,830005000,Piacenza,hub,1,200,10,10,
+050026,Pisa,830006993,Pisa ( Tutte Le Stazioni ),city,1,200,10,10,
+047014,Pistoia,830006414,Pistoia,hub,1,200,10,10,
+047014,Pistoia,830054315,PISTOIA (CZ),hub,0,400,0,0,
+047014,Pistoia,830005123,Pistoia Ovest,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+093033,Pordenone,830002701,Pordenone,hub,1,200,10,10,
+076063,Potenza,830011420,Potenza Centrale,hub,1,200,10,4,
+076063,Potenza,830011221,Potenza Macchia Romana,hub,0,200,10,2,"minor station: not searched, to keep requests low"
+076063,Potenza,830007505,Potenza Picena-Montelupone,hub,0,200,10,10,another town with a similar name
+076063,Potenza,830011217,Potenza Superiore,hub,1,200,10,5,
+100005,Prato,830006426,Prato Borgonuovo,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+100005,Prato,830006416,Prato Centrale,hub,1,200,10,10,
+100005,Prato,830006422,Prato Porta Al Serraglio,hub,1,200,10,10,
+100005,Prato,830000108,Prato Sesia,hub,0,400,0,0,
+100005,Prato,830080311,Pratofontana,hub,0,200,6,0,only buses (FrecciaLink) in the probe
+100005,Prato,830007700,Pratola Peligna,hub,0,200,10,9,another town with a similar name
+088009,Ragusa,830012414,Ragusa,hub,1,200,4,4,
+088009,Ragusa,830012416,Ragusa Ibla,hub,0,200,2,2,"minor station: not searched, to keep requests low"
+039014,Ravenna,830005811,Ravenna,hub,1,200,10,10,
+080063,Reggio di Calabria,830011998,Reggio Di Calabria ( T. Stazioni ),city,1,200,10,10,
+035033,Reggio nell'Emilia,830013550,Reggio Emilia ( Tutte Le Stazioni ),city,1,200,10,10,
+057059,Rieti,830007405,Rieti,hub,1,200,10,10,
+099014,Rimini,830005998,Rimini ( Tutte Le Stazioni ),city,1,200,10,10,
+058091,Roma,830008349,Roma ( Tutte Le Stazioni ),city,1,200,10,10,
+029041,Rovigo,830005706,Rovigo,hub,1,200,10,10,
+065116,Salerno,830009818,Salerno,hub,1,200,10,10,
+065116,Salerno,830013552,Salerno Arbostella,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+065116,Salerno,830009532,Salerno Irno,hub,0,200,10,7,"minor station: not searched, to keep requests low"
+065116,Salerno,830013551,Salerno Mercatello-Mariconda,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+065116,Salerno,830009836,Salerno Pastena,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+065116,Salerno,830009835,Salerno Torrione,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+117015,Sanluri,,,,0,,,,no candidate found; candidates seen: 
+112050,Sassari,830012807,Sassari,hub,1,200,8,8,
+009056,Savona,830004801,Savona,hub,1,200,10,10,
+052032,Siena,830006809,Siena,hub,1,200,10,10,
+089017,Siracusa,830012349,Siracusa,hub,1,200,10,10,
+014061,Sondrio,830001430,Sondrio,hub,1,200,10,10,
+073027,Taranto,830013554,Taranto ( Tutte Le Stazioni ),city,1,200,10,7,
+113025,Tempio Pausania,,,,0,,,,no candidate found; candidates seen: 
+067041,Teramo,830007900,Teramo,hub,1,200,10,10,
+067041,Teramo,830013961,TERAMO CITTA',hub,0,200,10,0,only buses (FrecciaLink) in the probe
+055032,Terni,830007226,Terni,hub,1,200,10,10,
+055032,Terni,810003131,Ternitz,hub,0,200,10,10,another town with a similar name
+001272,Torino,830000996,Torino ( Tutte Le Stazioni ),city,1,200,10,10,
+116017,Tortolì,,,,0,,,,no candidate found; candidates seen: 
+110009,Trani,830011112,Trani,hub,1,200,10,10,
+081021,Trapani,830012100,Trapani,hub,1,200,2,2,
+022205,Trento,830002038,Trento,hub,1,200,10,10,
+022205,Trento,830002013,Trento S. Bartolameo,hub,0,200,10,6,"minor station: not searched, to keep requests low"
+022205,Trento,830002003,Trento S. Chiara,hub,0,200,10,6,"minor station: not searched, to keep requests low"
+022205,Trento,835019015,TRENTOLA-DUCENTA,hub,0,400,0,0,
+022205,Trento,830014726,TRENTOVA,hub,0,400,0,0,
+026086,Treviso,830002712,Treviso Centrale,hub,1,200,10,10,
+032006,Trieste,830003317,Trieste Centrale,hub,1,200,10,9,
+032006,Trieste,830014545,Trieste Molo Bersaglieri,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+030129,Udine,830003026,Udine,hub,1,200,10,10,
+041067,Urbino,830013920,URBINO,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+012133,Varese,830001205,Varese,hub,1,200,10,10,
+012133,Varese,830025352,Varese Casbeno,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+012133,Varese,830025251,Varese Nord,hub,1,200,10,10,
+027042,Venezia,830002998,Venezia ( Tutte Le Stazioni ),city,1,200,10,10,
+103072,Verbania,830001013,Verbania-Pallanza,hub,1,200,10,9,
+002158,Vercelli,830000245,Vercelli,hub,1,200,10,9,
+023091,Verona,830013904,VERONA CASTEL D'AZZANO,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+023091,Verona,830013901,VERONA POLICLINICO BORGO ROMA,hub,0,200,10,0,only buses (FrecciaLink) in the probe
+023091,Verona,830002430,Verona Porta Nuova,hub,1,200,10,10,
+023091,Verona,830002433,Verona Porta Vescovo,hub,0,200,10,10,"minor station: not searched, to keep requests low"
+102047,Vibo Valentia,830011789,Vibo Valentia-Pizzo,hub,1,200,10,10,
+024116,Vicenza,830002446,Vicenza,hub,1,200,10,10,
+117025,Villacidro,,,,0,,,,no candidate found; candidates seen: 
+056059,Viterbo,830013557,Viterbo ( Tutte Le Stazioni ),city,1,200,10,8,

@@ -88,7 +88,7 @@ going on.
 | R2 | Define the **hub schema**: id, city, type (airport / station / bus stop), name, coordinates, and the code each operator uses for it (IATA, Trenitalia station id, Italo station code, FlixBus city/stop id). **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
 | R3 | Choose a source for airports (e.g. OurAirports open data) and for stations/stops (operator station lists from the spikes). **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
 | R4 | Define how hubs are assigned to cities, including edge cases: BGY "Milan Bergamo" belongs to Milan or Bergamo? Treviso for Venice? Write the rule (e.g. operator naming + max distance) and a manual override list. **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
-| R5 | Build the first version of the table for the scope chosen in D9, and check it by hand for the main cities. | ⬜ |
+| R5 | Build the first version of the table for the scope chosen in D9, and check it by hand for the main cities. **Built**: [data/README.md](../data/README.md), report in [data/REVIEW.md](../data/REVIEW.md). 105 starting cities. | 🟨 |
 | R6 | Choose how distance is computed for the minimum distance filter: straight line (haversine) between **city** coordinates. **Designed** in [REFERENCE_DATA.md](REFERENCE_DATA.md). | 🟨 |
 
 ---
