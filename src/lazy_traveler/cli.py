@@ -21,6 +21,8 @@ def main(argv: list[str] | None = None) -> None:
     lc = sub.add_parser("live-check", help="a few real requests per operator, to see the adapters still work")
     lc.add_argument("operators", nargs="*", help="default: all")
     lc.add_argument("--city", default="milan", help="starting city id (default milan)")
+    bk = sub.add_parser("backup", help="copy the database to data/backups (keeps the newest 7)")
+    bk.add_argument("--keep", type=int, default=7)
     se = sub.add_parser("search", help="run one search in the terminal (sends real requests)")
     se.add_argument("--from", dest="origin", required=True, help="starting city, e.g. milan")
     se.add_argument("--out", required=True, help="departure date, YYYY-MM-DD")
@@ -55,6 +57,11 @@ def main(argv: list[str] | None = None) -> None:
         refresh_routes(args.operators, args.pairs)
     elif args.command == "live-check":
         live_check(args.operators, args.city)
+    elif args.command == "backup":
+        from lazy_traveler.ops.backup import backup
+
+        settings = get_settings()
+        print(backup(settings.db_path, settings.data_dir / "backups", args.keep))
     elif args.command == "search":
         search(args)
 

@@ -1,0 +1,20 @@
+[Unit]
+Description=Lazy Traveler: nightly Trenitalia route batch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=luca
+Group=luca
+WorkingDirectory=/home/luca/lazy_traveler
+EnvironmentFile=-/home/luca/lazy_traveler/.env
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/luca/lazy_traveler/data
+ExecStart=/home/luca/lazy_traveler/.venv/bin/lazy-traveler refresh-routes trenitalia --pairs 200
+Nice=10
+MemoryMax=400M
+TimeoutStartSec=2h

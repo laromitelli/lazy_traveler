@@ -1,0 +1,10 @@
+[Unit]
+Description=Lazy Traveler: nightly Trenitalia route batch (*-*-* 03:00)
+
+[Timer]
+OnCalendar=*-*-* 03:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

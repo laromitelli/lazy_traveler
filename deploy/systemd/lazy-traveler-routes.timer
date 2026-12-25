@@ -1,0 +1,10 @@
+[Unit]
+Description=Lazy Traveler: airline and FlixBus route network (*-*-01 04:00)
+
+[Timer]
+OnCalendar=*-*-01 04:00
+RandomizedDelaySec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
