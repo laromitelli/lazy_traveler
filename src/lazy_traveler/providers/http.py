@@ -19,6 +19,8 @@ log = logging.getLogger(__name__)
 RETRY_AFTER_S = 2.0  # one retry after a timeout or 5xx (P4)
 BREAKER_FIRST_S = 15 * 60  # blocked: stop for 15 min ...
 BREAKER_MAX_S = 2 * 60 * 60  # ... doubling up to 2 hours (P6)
+FAILURES_IN_A_ROW = 5  # timeouts or 5xx in a row ...
+PAUSE_S = 120  # ... pause the operator this long (no doubling): a struggling server gets a rest
 CHALLENGE_WORDS = ("captcha", "challenge", "access denied", "are you a robot", "kpsdk")
 
 
@@ -52,11 +54,15 @@ class Health:
     block_seconds: float = 0.0  # length of the last block, for the doubling
     disabled: str | None = None  # set on FormatChanged, until restart (needs a code change)
     requests: int = 0
+    failures_in_a_row: int = 0
+    paused_until: float = 0.0
 
     def state(self, now: float) -> str:
         if self.disabled:
             return "disabled"
-        return "blocked" if now < self.blocked_until else "ok"
+        if now < self.blocked_until:
+            return "blocked"
+        return "paused" if now < self.paused_until else "ok"
 
 
 @dataclass
@@ -84,6 +90,8 @@ class OperatorClient:
             return f"disabled: {self.health.disabled}"
         if self.clock() < self.health.blocked_until:
             return "blocked"
+        if self.clock() < self.health.paused_until:
+            return "paused"
         return None
 
     # --- the three request shapes adapters need ---------------------------------------------------------
@@ -107,7 +115,12 @@ class OperatorClient:
     async def _send(self, method: str, url: str, *, accept: frozenset[int] = frozenset(),
                     **kw: Any) -> httpx.Response:  # fmt: skip
         if reason := self.available():
-            raise self._tag(Blocked(f"{self.operator} {reason}"))
+            err: ProviderError = (
+                Unavailable(f"{self.operator} {reason}")
+                if reason == "paused"
+                else Blocked(f"{self.operator} {reason}")
+            )
+            raise self._tag(err)
         try:
             for attempt in (1, 2):
                 async with self._sem:
@@ -116,7 +129,7 @@ class OperatorClient:
                     try:
                         r = await self._client.request(method, url, **kw)
                     except httpx.TimeoutException as e:
-                        err: ProviderError = Timeout(f"{method} {url}: timeout")
+                        err = Timeout(f"{method} {url}: timeout")
                         cause: Exception = e
                     except httpx.HTTPError as e:
                         err, cause = Unavailable(f"{method} {url}: {type(e).__name__}"), e
@@ -124,6 +137,7 @@ class OperatorClient:
                         if r.is_success or r.status_code in accept:
                             self._check_challenge(r)
                             self.health.last_success = self.clock()
+                            self.health.failures_in_a_row = 0
                             return r
                         if r.status_code in (403, 429):
                             raise Blocked(f"{method} {url}: HTTP {r.status_code}")
@@ -141,6 +155,12 @@ class OperatorClient:
             raise self._tag(e) from None
         except ProviderError as e:
             self.health.last_error = str(e)
+            self.health.failures_in_a_row += 1
+            if self.health.failures_in_a_row >= FAILURES_IN_A_ROW:
+                self.health.paused_until = self.clock() + PAUSE_S
+                self.health.failures_in_a_row = 0
+                log.warning("%s paused for %d s after %d failures: %s", self.operator, PAUSE_S,
+                            FAILURES_IN_A_ROW, e)  # fmt: skip
             raise self._tag(e) from None
 
     def _check_challenge(self, r: httpx.Response) -> None:

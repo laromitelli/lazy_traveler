@@ -151,3 +151,20 @@ async def test_concurrency_is_limited() -> None:
     c = OperatorClient("test", Limits(concurrency=2), rate=1000, transport=Slow())
     await asyncio.gather(*(c.get_json(URL) for _ in range(8)))
     assert peak == 2
+
+
+async def test_five_failures_in_a_row_pause_the_operator() -> None:
+    from lazy_traveler.providers.http import PAUSE_S
+
+    clock = Clock()
+    t = Sequence(*[httpx.Response(503) for _ in range(10)], ok())
+    c = client(t, clock)
+    for _ in range(5):
+        with pytest.raises(Unavailable):
+            await c.get_json(URL)
+    assert t.calls == 10 and c.available() == "paused"
+    with pytest.raises(Unavailable):  # nothing sent while paused
+        await c.get_json(URL)
+    assert t.calls == 10
+    clock.t += PAUSE_S + 1
+    assert await c.get_json(URL) == {"ok": True}

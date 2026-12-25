@@ -30,13 +30,13 @@ design it implements.
 16. ✅ Trenitalia adapter: paging, `SALEABLE` only, no FrecciaLink or bus legs (S4).
 17. ✅ `lazy-traveler live-check` (Q3).
 
-## M4 — Search engine
+## M4 — Search engine ✅ (2026-12-25)
 
-18. Models `TripQuery`, `Destination`, `Leg`, `Trip` (P2).
-19. Validation (P7).
-20. Engine steps 1–10: destinations, distance filter, plan, fetch, filter, pair, sort (P3).
-21. Budget: caps per operator, ranking, 500 requests / 60 s, status per operator (P4).
-22. In-memory price cache with stale-while-refresh and in-flight sharing (P5).
+18. ✅ Models `TripQuery`, `Destination`, `Leg`, `Trip` (P2).
+19. ✅ Validation (P7).
+20. ✅ Engine steps 1–10: destinations, distance filter, plan, fetch, filter, pair, sort (P3).
+21. ✅ Budget: caps per operator, ranking, 500 requests / 60 s, status per operator (P4).
+22. ✅ In-memory price cache with stale-while-refresh and in-flight sharing (P5).
 
 ## M5 — Web interface
 

@@ -21,6 +21,15 @@ def main(argv: list[str] | None = None) -> None:
     lc = sub.add_parser("live-check", help="a few real requests per operator, to see the adapters still work")
     lc.add_argument("operators", nargs="*", help="default: all")
     lc.add_argument("--city", default="milan", help="starting city id (default milan)")
+    se = sub.add_parser("search", help="run one search in the terminal (sends real requests)")
+    se.add_argument("--from", dest="origin", required=True, help="starting city, e.g. milan")
+    se.add_argument("--out", required=True, help="departure date, YYYY-MM-DD")
+    se.add_argument("--back", required=True, help="return date, YYYY-MM-DD")
+    se.add_argument("--out-hours", default="0-24", help="e.g. 8-14")
+    se.add_argument("--back-hours", default="0-24")
+    se.add_argument("--min-km", default="0")
+    se.add_argument("--types", default="plane,train,bus")
+    se.add_argument("--max", default="20")
     args = parser.parse_args(argv)
 
     if args.command == "serve":
@@ -46,6 +55,8 @@ def main(argv: list[str] | None = None) -> None:
         refresh_routes(args.operators, args.pairs)
     elif args.command == "live-check":
         live_check(args.operators, args.city)
+    elif args.command == "search":
+        search(args)
 
 
 def live_check(operators: list[str], city: str) -> None:
@@ -86,3 +97,47 @@ def refresh_routes(operators: list[str], pairs: int) -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def search(args: argparse.Namespace) -> None:
+    import asyncio
+
+    from lazy_traveler.app import load_origins
+    from lazy_traveler.search.engine import Searcher, display
+    from lazy_traveler.search.validation import Invalid, validate
+
+    settings = get_settings()
+    (of, ot), (bf, bt) = args.out_hours.split("-"), args.back_hours.split("-")
+    params = {"from": args.origin, "out": args.out, "back": args.back, "out_from": of, "out_to": ot,
+              "back_from": bf, "back_to": bt, "min_km": args.min_km, "types": args.types, "max": args.max}  # fmt: skip
+    try:
+        query = validate(params, load_origins(settings), max_cap=settings.max_results_cap)
+    except Invalid as e:
+        raise SystemExit("\n".join(f"{k}: {v}" for k, v in e.errors.items())) from None
+
+    async def run() -> None:
+        searcher = Searcher(settings)
+        try:
+            async for snap in searcher.search(query):
+                if not snap.final:
+                    print(f"  ... {len(snap.trips)} trips after {snap.seconds:.1f} s", flush=True)
+                    continue
+                for i, t in enumerate(snap.trips, 1):
+                    print(f"{i:>3}. {t.city_name:<22} {t.distance_km:>5.0f} km  €{t.total_eur}")
+                    for leg in (t.out, t.back):
+                        arr = f"{leg.arrival:%H:%M}" if leg.arrival else "?"
+                        kind = " from" if leg.price_kind == "from" else ""
+                        print(
+                            f"       {leg.direction:<4} {display(leg.operator):<10} {leg.from_hub} → {leg.to_hub} "
+                            f"{leg.departure:%a %H:%M}→{arr} €{leg.price_eur}{kind}"
+                        )
+                print(f"\n{snap.requests} requests, {snap.seconds:.1f} s")
+                for st in snap.statuses:
+                    print(
+                        f"  {st.message(display(st.operator))} — {st.requests} sent, {st.cached} cached, "
+                        f"{st.failed} failed, {st.skipped} skipped{'; ' + st.error if st.error else ''}"
+                    )
+        finally:
+            await searcher.aclose()
+
+    asyncio.run(run())

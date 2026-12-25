@@ -250,6 +250,36 @@ The same rules run on the server; the page's checks are only for speed.
   non-member sees on the site, **show the higher** (`originalPrice`), so the
   app never promises a price the user can't get.
 
+## As built in M4 (`src/lazy_traveler/search/`)
+
+- `Searcher` lives as long as the app: the five operator clients (shared
+  rate limits and breakers), the in-memory price cache and the limit of 3
+  searches at once. `search(input)` yields a `Snapshot` (ranked trips and a
+  status per operator) after each answer that changes the list, then a final
+  one.
+- Destinations per operator come from the route table, farthest first, and
+  are cut at the operator's cap (easyJet: its cap counts routes). The
+  indicative-price ordering is not used yet: FlixBus `min_eur` isn't stored.
+- Requests run in parallel; follow-ups start as answers arrive; repeated keys
+  are dropped. Each request costs one unit of the 500 budget (Trenitalia: its
+  3 pages). At the time limit the rest is cancelled and the operator line
+  says "N of M destinations checked (time limit)".
+- Cache: fresh 15 min, stale 15–60 min (shown, refreshed in the same search
+  if there is time and budget), "no service" 6 h, at most 50,000 entries.
+  Identical requests in flight are sent once, in their own task, so a search
+  that gives up doesn't cancel another search's request.
+- Same-day returns: a Wizz Air outbound has no arrival time, so it is assumed
+  to land 3 hours after departure.
+- **5 failures in a row** (timeouts or 5xx) pause an operator for **2
+  minutes** (no doubling). Found on the first real runs: Wizz Air answered
+  every request with **HTTP 503** when a second Milan search followed the
+  first within a minute (about 130 timetable requests), and recovered a minute
+  later. The Wizz Air rate and cap are a Phase 8 tuning point.
+- `lazy-traveler search --from milan --out ... --back ...` runs one search
+  in the terminal. First run (Milan, 10 → 13 Feb 2027, ≥ 300 km): 10 trips in
+  29 s with 259 requests (Ryanair 46, easyJet 83, Wizz Air 65, FlixBus 65;
+  Trenitalia none yet, as the route probing has not reached Milan).
+
 ## Open points
 
 - The *start values* (caps, time limit, cache times, 90 minutes on a same-day
