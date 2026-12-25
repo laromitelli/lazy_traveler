@@ -91,6 +91,25 @@ def ranked(trips: Iterable[Trip], limit: int) -> list[Trip]:
     return sorted(trips, key=lambda t: (t.total_eur, t.travel_min, t.city))[:limit]
 
 
+def same_service(legs: list[Leg]) -> list[Leg]:
+    """One leg per train or flight: a train stopping at two stations of the city (Milano Rogoredo and Porta
+    Garibaldi) is one option, not two. Keeps the cheapest, then the shorter ride. Legs without a service
+    number (FlixBus, Wizz Air) are all kept."""
+    best: dict[tuple[str, str, str, object], Leg] = {}
+    kept = []
+    for leg in sorted(
+        legs, key=lambda x: (x.price_eur, x.duration_min if x.duration_min is not None else 10**6)
+    ):
+        if not leg.service:
+            kept.append(leg)
+            continue
+        key = (leg.operator, leg.direction, leg.service, leg.departure.date())
+        if key not in best:
+            best[key] = leg
+            kept.append(leg)
+    return kept
+
+
 def options(
     legs: Iterable[Leg], s: SearchInput, city: str, info: CityInfo, gap_min: int, limit: int
 ) -> list[Trip]:
@@ -105,6 +124,7 @@ def options(
         for x in legs
         if usable(x, s) and x.direction == "back" and x.from_city == city and x.to_city == s.origin
     ]
+    outs, backs = same_service(outs), same_service(backs)
     trips = []
     if s.one_way:
         trips = [one_way_trip(city, info, o) for o in outs]

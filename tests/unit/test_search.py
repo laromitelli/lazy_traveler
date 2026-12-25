@@ -40,7 +40,7 @@ def leg(direction: str, frm: str, to: str, hhmm: str, price: str, *, day: date |
     h, m = map(int, hhmm.split(":"))
     dep = datetime(day.year, day.month, day.day, h, m, tzinfo=ROME)
     arr = dep + timedelta(minutes=minutes) if minutes is not None else None
-    return Leg(op, kind, direction, frm, to, frm.title(), to.title(), frm, to, dep, arr, minutes, "X 1",
+    return Leg(op, kind, direction, frm, to, frm.title(), to.title(), frm, to, dep, arr, minutes, f"X {frm[:2]}{to[:2]}{hhmm}",
                Decimal(price), "exact", False, Decimal(fee), None, datetime.now(UTC))  # fmt: skip
 
 
@@ -463,3 +463,29 @@ async def test_one_way_sends_no_return_requests(db_path: Path) -> None:
     fake = OutThenBack(ANSWERS)
     await collect(searcher(db_path, fake), search_input(min_km=1))
     assert fake.calls == 4  # round trip: outbound and return per destination
+
+
+def test_options_merge_one_train_at_two_stations() -> None:
+    from lazy_traveler.search.pairing import options
+
+    rogoredo = replace(leg("out", "milan", "paris", "08:05", "15.90", op="trenitalia", kind="train", minutes=130),
+                       service="IC 603")  # fmt: skip
+    garibaldi = replace(leg("out", "milan", "paris", "07:50", "15.90", op="trenitalia", kind="train", minutes=145),
+                        service="IC 603")  # fmt: skip
+    other = replace(
+        leg("out", "milan", "paris", "09:00", "17.50", op="trenitalia", kind="train"), service="IC 583"
+    )
+    bus1, bus2 = (
+        leg("out", "milan", "paris", "06:00", "5", op="flixbus"),
+        leg("out", "milan", "paris", "07:00", "5", op="flixbus"),
+    )
+    for b in (bus1, bus2):
+        object.__setattr__(b, "service", "")
+    back = replace(
+        leg("back", "paris", "milan", "18:00", "14.90", op="trenitalia", kind="train"), service="EC 120"
+    )
+    trips = options([rogoredo, garibaldi, other, bus1, bus2, back], search_input(dest="paris"), "paris",
+                    CITIES["paris"], 90, 10)  # fmt: skip
+    outs = [t.out for t in trips]
+    assert rogoredo in outs and garibaldi not in outs  # same train: the shorter ride kept
+    assert other in outs and bus1 in outs and bus2 in outs  # different train; buses have no number
