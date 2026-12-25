@@ -26,7 +26,7 @@ or change.
 | D4 | Price cache store | SQLite table with a TTL to start; Redis only if it proves too slow. | ✅ |
 | D5 | Headless browser (needed for easyJet, Italo) | **No headless browser in v1.** Spike S3 found plain HTTP endpoints for easyJet, and Italo is postponed (S5), so none of the kept operators needs one. | ✅ |
 | D6 | Search execution | **Synchronous with streaming results**: the page shows trips as operators answer, rather than waiting for the slowest one. Alternative: background job + polling. | ✅ |
-| D7 | Packaging and deployment | **Docker Compose** on the Pi (ARM64 images), so the same setup moves to phase 2. | ✅ |
+| D7 | Packaging and deployment | **systemd service + Python virtual environment** on the Pi, like the existing `capiamo` service (changed from Docker Compose on 2026-12-25: Docker's firewall rules could interfere with the copycat bot's policy routing on the same Pi; see [INFRA.md](INFRA.md)). Moving to phase 2 is clone + venv + one unit file. | ✅ |
 | D8 | Public exposure (phase 2) | **Cloudflare Tunnel** (no open ports at home, free HTTPS) or a reverse proxy (Caddy) with port forwarding and dynamic DNS. | ✅ |
 | D9 | Geographic scope of the city table | Start with **Italy + main European destinations** served by the six operators from Italian cities. **Starting cities:** the Italian comuni capoluogo served by Trenitalia (see [REFERENCE_DATA.md](REFERENCE_DATA.md)). | ✅ |
 | D10 | Language of the UI | **English** only. City names in English (e.g. Milan, Rome), with local names accepted in the autocomplete (Milano, Roma). | ✅ |
@@ -135,12 +135,12 @@ going on.
 
 | ID | Task | Status |
 |---|---|---|
-| I1 | Check the Pi model and RAM. Install a 64-bit OS (Raspberry Pi OS Lite 64-bit). Prefer an SSD over an SD card for the database. | ⬜ |
-| I2 | Install Docker and Docker Compose on the Pi. | ⬜ |
-| I3 | Check that the operators are reachable from the home connection (done in phase 1 spikes, run from the Pi itself). | ⬜ |
-| I4 | Plan backups of the SQLite database (city table and route network are the valuable parts; the price cache is disposable). | ⬜ |
-| I5 | Plan logging and basic monitoring: per-operator success rate and latency, so a broken adapter is noticed quickly. | ⬜ |
-| I6 | Phase 2 only: domain name, HTTPS, exposure method (D8), rate limiting per visitor, protection against abuse (each visitor search costs many operator requests). | ⬜ |
+| I1 | Check the Pi model and RAM. Install a 64-bit OS (Raspberry Pi OS Lite 64-bit). Prefer an SSD over an SD card for the database. **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
+| I2 | Install Docker and Docker Compose on the Pi. **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
+| I3 | Check that the operators are reachable from the home connection (done in phase 1 spikes, run from the Pi itself). **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
+| I4 | Plan backups of the SQLite database (city table and route network are the valuable parts; the price cache is disposable). **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
+| I5 | Plan logging and basic monitoring: per-operator success rate and latency, so a broken adapter is noticed quickly. **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
+| I6 | Phase 2 only: domain name, HTTPS, exposure method (D8), rate limiting per visitor, protection against abuse (each visitor search costs many operator requests). **Checked / designed** in [INFRA.md](INFRA.md). | 🟨 |
 
 ---
 
@@ -151,7 +151,7 @@ going on.
 | Q1 | Repository layout (backend, providers, frontend templates, reference data, scripts, docs). | ⬜ |
 | Q2 | Tooling: dependency management (e.g. uv), formatter and linter (ruff), type checking (mypy or pyright). | ⬜ |
 | Q3 | Test strategy: unit tests for the search algorithm; adapter tests against **saved operator responses** (fixtures from S7), never live in CI; a separate manual/scheduled "live check" per operator. | ⬜ |
-| Q4 | CI on GitHub Actions: lint, type check, tests, build of the ARM64 Docker image. | ⬜ |
+| Q4 | CI on GitHub Actions: lint, type check, tests (no Docker image: D7). | ⬜ |
 | Q5 | Configuration: settings via environment variables (cache TTL, request budget, max results cap, enabled operators). | ⬜ |
 | Q6 | Write the backlog of implementation tasks (GitHub issues) from the outcomes of phases 0–7. | ⬜ |
 
