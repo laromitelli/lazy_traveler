@@ -147,6 +147,28 @@ anywhere, with no router, firewalld or nginx change, and nothing exposed.
 - The Pi's home IP is then hidden behind Cloudflare, which also protects
   `copycat` and `capiamo` on the same connection.
 
+## As built in M6 (2026-12-25)
+
+- Installed as planned: `/home/luca/lazy_traveler`, a venv made with the
+  Pi's own Python 3.13 and `pip install --require-hashes -r
+  deploy/requirements.lock`. No `uv` on the Pi. Steps in
+  [deploy/README.md](../deploy/README.md).
+- `data/raw` was copied from the Mac with rsync, not downloaded again.
+  `build-reference` took 22 s on the Pi.
+- From the Pi, the route refresh found the same routes as the Mac in 7 s:
+  Ryanair 1,001, Wizz Air 471, easyJet 285, FlixBus 5,599. The live check
+  passed for all five operators.
+- `lazy-traveler.service` runs on 127.0.0.1:8090 with `ProtectSystem=strict`
+  and write access only to `data/`. Four timers: backup at 02:30, Trenitalia
+  at 03:00 (200 pairs), routes on the 1st of the month, live check on
+  Mondays.
+- First search on the Pi (Rome, 3 → 7 Feb 2027, ≥ 300 km): 166
+  destinations in about 30 s, 10 trips. The app used 86 MB, and the load
+  stayed near 0.
+- Not changed: nginx, firewalld, the router, copycat and capiamo (both still
+  active).
+- Skipped for now: the weekly copy of the backups to the Mac.
+
 ## What is needed, in order
 
 1. **Nothing to buy or install for phase 1** (D7: systemd): the Pi already

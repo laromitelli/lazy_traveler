@@ -47,11 +47,11 @@ design it implements.
 
 ## M6 — On the Pi (each step with the user's OK)
 
-27. Clone, `uv sync`, `.env`; build reference data and first route refresh on the Pi.
-28. `lazy-traveler.service` on 127.0.0.1:8090; systemd timers for route refresh, Trenitalia batches, weekly live check and backups (INFRA).
-29. Try it on the Pi through the SSH tunnel (`ssh -N -L 8090:127.0.0.1:8090 raspberrypi`); no router, firewalld or nginx change (I6).
-30. Nightly SQLite backup and weekly copy to the Mac (I4).
-31. Run the full spikes from the Pi and compare with the Mac (I3).
+27. ✅ Clone, `uv sync`, `.env`; build reference data and first route refresh on the Pi.
+28. ✅ `lazy-traveler.service` on 127.0.0.1:8090; systemd timers for route refresh, Trenitalia batches, weekly live check and backups (INFRA).
+29. ✅ Try it on the Pi through the SSH tunnel (`ssh -N -L 8090:127.0.0.1:8090 raspberrypi`); no router, firewalld or nginx change (I6).
+30. ◐ (nightly backup done; weekly copy to the Mac skipped for now) Nightly SQLite backup and weekly copy to the Mac (I4).
+31. ◐ (route refresh, live check and one search done from the Pi) Run the full spikes from the Pi and compare with the Mac (I3).
 
 ## M7 — Going public (open to anyone; no router port)
 
