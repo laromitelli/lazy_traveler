@@ -43,7 +43,7 @@ sudo systemctl restart lazy-traveler
 | Timer | When | What |
 |---|---|---|
 | `lazy-traveler-backup` | nightly 02:30 | `backup`: `data/backups/`, newest 7 |
-| `lazy-traveler-trenitalia` | nightly 03:00 | 200 Trenitalia pairs (the full network in about a month) |
+| `lazy-traveler-trenitalia` | nightly 03:00 | Trenitalia pairs, big cities first: 2,800 while some pair was never probed (first pass in two nights), then 200 (every pair re-checked about monthly) |
 | `lazy-traveler-routes` | 1st of the month 04:00 | airline and FlixBus routes |
 | `lazy-traveler-live-check` | Mondays 05:00 | a few requests per operator; result in the journal |
 

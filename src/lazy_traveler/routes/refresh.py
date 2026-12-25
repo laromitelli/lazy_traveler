@@ -1,7 +1,9 @@
 """The route refresh job (docs/ROUTE_NETWORK.md, N3).
 
 Airlines and FlixBus: the whole network in one run, monthly. Trenitalia: a batch of city pairs per night,
-oldest first, so a full pass takes about a month. A failed or partial run writes nothing.
+never-probed and oldest first, big cities before small ones. The first pass can use bigger batches
+(`first_pass`), so the network is complete in a night or two; after that 200 a night re-checks every pair
+about monthly. A failed or partial run writes nothing.
 """
 
 import asyncio
@@ -71,30 +73,62 @@ async def refresh_network(con: sqlite3.Connection, operator: str, opts: Options)
     return run
 
 
-def pairs_to_probe(con: sqlite3.Connection, idx: Index, limit: int) -> list[sqlite3.Row]:
-    cities = sorted({city for _, city in idx.origin_codes("trenitalia")})
+def city_size(con: sqlite3.Connection) -> dict[str, int]:
+    """A stand-in for city size: direct routes from the city by any operator (Milan and Rome have
+    hundreds, a small capoluogo a handful)."""
+    return dict(con.execute("SELECT from_city, count(*) FROM route GROUP BY from_city").fetchall())
+
+
+def pairs_to_probe(
+    con: sqlite3.Connection, idx: Index, limit: int, city: str | None = None
+) -> list[sqlite3.Row]:
+    """Never-probed pairs first, then the least recently probed; within that, pairs of two big cities first
+    (the smaller city of the pair decides). `city` keeps only that city's pairs."""
+    cities = sorted({c for _, c in idx.origin_codes("trenitalia")})
     con.executemany(
         "INSERT OR IGNORE INTO trenitalia_probe (city_a, city_b) VALUES (?, ?)",
         [(a, b) for i, a in enumerate(cities) for b in cities[i + 1 :]],
     )
     con.commit()
-    return con.execute(
-        "SELECT * FROM trenitalia_probe ORDER BY last_probed IS NOT NULL, last_probed, city_a, city_b LIMIT ?",
-        (limit,),
-    ).fetchall()
+    size = city_size(con)
+    rows = con.execute("SELECT * FROM trenitalia_probe").fetchall()
+    if city:
+        rows = [r for r in rows if city in (r["city_a"], r["city_b"])]
+
+    def key(r: sqlite3.Row) -> tuple[bool, str, int, int, str, str]:
+        a, b = size.get(r["city_a"], 0), size.get(r["city_b"], 0)
+        return (
+            r["last_probed"] is not None,
+            r["last_probed"] or "",
+            -min(a, b),
+            -max(a, b),
+            r["city_a"],
+            r["city_b"],
+        )
+
+    return sorted(rows, key=key)[:limit]
 
 
-async def refresh_trenitalia(con: sqlite3.Connection, opts: Options, pairs: int = TRENITALIA_PAIRS) -> Run:
-    """Probe the `pairs` least recently probed pairs of starting cities. One direction is probed;
-    both are stored. Pairs whose requests failed are left for the next batch."""
+def unprobed(con: sqlite3.Connection) -> int:
+    return int(con.execute("SELECT count(*) FROM trenitalia_probe WHERE last_probed IS NULL").fetchone()[0])
+
+
+async def refresh_trenitalia(con: sqlite3.Connection, opts: Options, pairs: int = TRENITALIA_PAIRS,
+                             city: str | None = None, first_pass: int | None = None) -> Run:  # fmt: skip
+    """Probe the `pairs` least recently probed pairs of starting cities (`first_pass` pairs while some pair
+    was never probed; only `city`'s pairs if given). One direction is probed; both are stored. Pairs whose
+    requests failed are left for the next batch."""
     today = opts.today or date.today()
     day = sources.probe_day(today)
     run = Run("trenitalia", now())
     idx = Index(con)
     codes: dict[str, list[str]] = {}
-    for code, city in idx.origin_codes("trenitalia"):
-        codes.setdefault(city, []).append(code)
-    batch = pairs_to_probe(con, idx, pairs)
+    for code, c in idx.origin_codes("trenitalia"):
+        codes.setdefault(c, []).append(code)
+    pairs_to_probe(con, idx, 0)  # make sure every pair is listed before counting the unprobed ones
+    if first_pass and unprobed(con):
+        pairs = max(pairs, first_pass)
+    batch = pairs_to_probe(con, idx, pairs, city)
 
     async with async_client(opts.transport) as client:
         f = Fetcher(client, backoff_s=opts.backoff_s)
@@ -151,12 +185,17 @@ async def refresh_trenitalia(con: sqlite3.Connection, opts: Options, pairs: int 
 
 
 async def refresh(
-    con: sqlite3.Connection, operators: list[str], opts: Options, pairs: int = TRENITALIA_PAIRS
+    con: sqlite3.Connection,
+    operators: list[str],
+    opts: Options,
+    pairs: int = TRENITALIA_PAIRS,
+    city: str | None = None,
+    first_pass: int | None = None,
 ) -> list[Run]:
     runs = []
     for op in operators:
         if op == "trenitalia":
-            runs.append(await refresh_trenitalia(con, opts, pairs))
+            runs.append(await refresh_trenitalia(con, opts, pairs, city, first_pass))
         else:
             runs.append(await refresh_network(con, op, opts))
     return runs

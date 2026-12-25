@@ -142,3 +142,19 @@ three airports (176 different airports), 349 FlixBus destinations and 73
 train destinations. The request budget (P4) has to pick from these, using the
 minimum distance filter first and then FlixBus popularity, the "min price"
 from `reachable` and the airlines' "anywhere" fares (Ryanair) to rank them.
+
+
+## Trenitalia probing order (added after M6, 2026-12-25)
+
+- On the Pi, the first searches from Milan showed no trains. The Pi's
+  database was built fresh, so it had no Trenitalia routes yet, and at 200
+  pairs a night in alphabetical order Milan–Bologna could have taken weeks.
+- Now never-probed pairs go first, then the least recently probed. Within
+  that, pairs of two big cities come first. "Big" means many direct routes by
+  any operator, and the smaller city of the pair decides.
+- The nightly job runs `--pairs 200 --first-pass 2800`. While some pair has
+  never been probed, a batch takes 2,800 pairs. That's about 3,200 requests
+  at about 1–2 a second, so roughly 35 minutes a night and the whole network
+  in two nights. After that, 200 a night.
+- `refresh-routes trenitalia --city milan` probes one city's pairs, about
+  110 requests for Milan.

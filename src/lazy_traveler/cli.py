@@ -18,6 +18,10 @@ def main(argv: list[str] | None = None) -> None:
     rr = sub.add_parser("refresh-routes", help="refresh the route network (sends requests to the operators)")
     rr.add_argument("operators", nargs="*", help="default: ryanair wizzair easyjet flixbus")
     rr.add_argument("--pairs", type=int, default=200, help="Trenitalia city pairs to probe (default 200)")
+    rr.add_argument("--city", help="Trenitalia: only this starting city's pairs, e.g. milan")
+    rr.add_argument(
+        "--first-pass", type=int, help="Trenitalia: pairs per batch while some pair was never probed"
+    )
     lc = sub.add_parser("live-check", help="a few real requests per operator, to see the adapters still work")
     lc.add_argument("operators", nargs="*", help="default: all")
     lc.add_argument("--city", default="milan", help="starting city id (default milan)")
@@ -56,7 +60,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"wrote {settings.db_path} and {paths.review}")
         print("\n".join(totals))
     elif args.command == "refresh-routes":
-        refresh_routes(args.operators, args.pairs)
+        refresh_routes(args.operators, args.pairs, args.city, args.first_pass)
     elif args.command == "live-check":
         live_check(args.operators, args.city)
     elif args.command == "backup":
@@ -81,7 +85,9 @@ def live_check(operators: list[str], city: str) -> None:
         raise SystemExit(1)
 
 
-def refresh_routes(operators: list[str], pairs: int) -> None:
+def refresh_routes(
+    operators: list[str], pairs: int, city: str | None = None, first_pass: int | None = None
+) -> None:
     import asyncio
 
     from lazy_traveler.db import connect
@@ -95,7 +101,9 @@ def refresh_routes(operators: list[str], pairs: int) -> None:
         )
     con = connect(settings.db_path)
     try:
-        runs = asyncio.run(refresh(con, operators or list(NETWORK_OPERATORS), Options(), pairs))
+        runs = asyncio.run(
+            refresh(con, operators or list(NETWORK_OPERATORS), Options(), pairs, city, first_pass)
+        )
     finally:
         con.close()
     for r in runs:

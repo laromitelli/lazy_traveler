@@ -212,7 +212,7 @@ def test_direct_train_rule() -> None:
     assert not sources.has_direct_train(bus) and not sources.has_direct_train(change)
 
 
-async def test_trenitalia_batch_probes_oldest_pairs_and_stores_both_directions(
+async def test_trenitalia_batch_probes_big_pairs_first_and_stores_both_directions(
     con: sqlite3.Connection,
 ) -> None:
     t = ReplayTransport()
@@ -232,6 +232,7 @@ async def test_trenitalia_batch_probes_oldest_pairs_and_stores_both_directions(
     run = await refresh_trenitalia(con, opts(Router()), pairs=2)
     assert run.status == "ok" and run.note.startswith("2 pairs probed")
     probed = con.execute("SELECT city_a, city_b, direct FROM trenitalia_probe WHERE last_probed IS NOT NULL")
+    # no routes in the database yet, so every city has size 0: alphabetical
     assert sorted(tuple(r) for r in probed) == [("bergamo", "milan", 0), ("bergamo", "rome", 0)]
     run = await refresh_trenitalia(con, opts(Router()), pairs=2)
     assert {(r["from_city"], r["to_city"]) for r in routes(con, "trenitalia")} == {
@@ -239,6 +240,33 @@ async def test_trenitalia_batch_probes_oldest_pairs_and_stores_both_directions(
         ("rome", "milan"),
     }
     assert routes(con, "trenitalia")[0]["type"] == "train"
+
+
+def test_trenitalia_pairs_big_cities_first_and_by_city(con: sqlite3.Connection) -> None:
+    from lazy_traveler.routes.refresh import pairs_to_probe, unprobed
+    from lazy_traveler.routes.store import Index
+
+    today = TODAY.isoformat()
+    with con:  # rome is big, milan medium, bergamo has no routes
+        con.executemany(
+            "INSERT INTO route VALUES ('ryanair', ?, ?, ?, ?, 'plane', 0, ?, ?)",
+            [("FCO", f"X{i}", "rome", "paris", today, today) for i in range(5)]
+            + [("BGY", f"Y{i}", "milan", "paris", today, today) for i in range(3)],
+        )
+    idx = Index(con)
+    batch = [(r["city_a"], r["city_b"]) for r in pairs_to_probe(con, idx, 10)]
+    assert batch[0] == ("milan", "rome")  # both big
+    assert batch.index(("milan", "rome")) < batch.index(("bergamo", "rome"))
+    only = pairs_to_probe(con, idx, 10, city="bergamo")
+    assert only and all("bergamo" in (r["city_a"], r["city_b"]) for r in only)
+    assert unprobed(con) == 3
+
+
+async def test_trenitalia_first_pass_uses_bigger_batches(con: sqlite3.Connection) -> None:
+    t = ReplayTransport()
+    t.add("POST", r"/ticket/solutions", body=b'{"solutions": []}')
+    run = await refresh_trenitalia(con, opts(t), pairs=1, first_pass=3)
+    assert run.status == "ok" and run.note.startswith("3 pairs probed")
 
 
 async def test_trenitalia_failed_pairs_wait_for_the_next_batch(con: sqlite3.Connection) -> None:
