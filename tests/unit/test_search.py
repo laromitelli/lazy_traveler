@@ -363,3 +363,47 @@ async def test_engine_types_without_operators(db_path: Path) -> None:
     add_routes(db_path)
     final = (await collect(searcher(db_path, Fake(ANSWERS)), search_input(types=frozenset({"bus"}))))[-1]
     assert final.trips == [] and final.statuses == []
+
+
+# --- optional destination ----------------------------------------------------------------------------
+
+
+def test_options_lists_combinations_cheapest_first() -> None:
+    from lazy_traveler.search.pairing import options
+
+    legs = [
+        leg("out", "milan", "paris", "09:00", "30"), leg("out", "milan", "paris", "12:00", "20"),
+        leg("back", "paris", "milan", "18:00", "25"), leg("back", "paris", "milan", "20:00", "10"),
+        leg("out", "milan", "lanzarote", "09:00", "1"), leg("back", "lanzarote", "milan", "09:00", "1"),
+    ]  # fmt: skip
+    trips = options(legs, search_input(dest="paris"), "paris", CITIES["paris"], 90, 3)
+    assert [t.total_eur for t in trips] == [Decimal("30"), Decimal("40"), Decimal("45")]
+    assert {t.city for t in trips} == {"paris"}
+
+
+def test_validation_destination(db_path: Path, con: sqlite3.Connection) -> None:
+    add_routes(db_path)
+    o, d = Origins.load(con), Origins.load_destinations(con)
+    base = {"from": "milan", "out": "2027-02-14", "back": "2027-02-17"}
+    assert validate({**base, "to": "Arrecife"}, o, today=TODAY, destinations=d).dest == "lanzarote"
+    assert validate({**base, "to": ""}, o, today=TODAY, destinations=d).dest is None
+    with pytest.raises(Invalid) as e:
+        validate({**base, "to": "Atlantis"}, o, today=TODAY, destinations=d)
+    assert "from the list" in e.value.errors["to"]
+    with pytest.raises(Invalid) as e:  # the starting city, found through the starting-city list
+        validate({**base, "to": "milan"}, o, today=TODAY, destinations=o)
+    assert "is the starting city" in e.value.errors["to"]
+
+
+async def test_engine_with_destination(db_path: Path) -> None:
+    add_routes(db_path)
+    answers: dict[str, list[Leg] | Exception] = {
+        **ANSWERS,
+        "paris": [*ANSWERS["paris"], leg("back", "paris", "milan", "20:00", "40")],  # type: ignore[misc]
+    }
+    fake = Fake(answers)
+    final = (await collect(searcher(db_path, fake), search_input(dest="paris", min_km=2000)))[-1]
+    assert fake.calls == 1  # only Paris asked; min_km ignored with a destination
+    assert [t.total_eur for t in final.trips] == [Decimal("60"), Decimal("70")]
+    none = (await collect(searcher(db_path, Fake(ANSWERS)), search_input(dest="rome")))[-1]
+    assert none.trips == [] and none.destinations == 0

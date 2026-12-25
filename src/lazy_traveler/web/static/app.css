@@ -116,3 +116,9 @@ footer a { color: inherit; }
 .op { flex-wrap: wrap; row-gap: 0; }
 .op span.where { flex-basis: 100%; white-space: normal; font-size: 12.5px; }
 .leg { padding: 2px 0; }
+/* optional destination */
+.field label.pick-dest { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 8px 0 0; color: var(--ink); font-weight: 400; cursor: pointer; }
+.pick-dest input { width: auto; margin: 0; }
+#to-field[hidden] { display: none; }
+#to-field label small { color: var(--muted); font-weight: normal; }
+input:disabled { opacity: .5; }

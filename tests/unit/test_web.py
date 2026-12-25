@@ -117,3 +117,24 @@ def test_render_helpers() -> None:
     assert chip(run, True) == ("ok", "Trenitalia")
     s = SearchInput("milan", date(2027, 2, 14), date(2027, 2, 17), (8, 14))
     assert query_string(s, "milan") == "from=milan&out=2027-02-14&back=2027-02-17&out_from=8&out_to=14"
+
+
+def test_destination_field_and_autocomplete(db_path: Path) -> None:
+    from tests.unit.test_search import add_routes
+
+    add_routes(db_path)
+    c, fake = client(db_path)
+    with c:
+        home = c.get("/").text
+        assert (
+            'id="pick-dest"' in home
+            and 'name="to"' in home
+            and 'id="pick-dest" aria-controls="to-field">' in home
+        )
+        assert "Arrecife" in c.get("/cities?field=to&q=arre").text
+        assert "Arrecife" not in c.get("/cities?q=arre").text  # not a starting city
+        assert c.get("/cities?field=x&q=a").status_code == 422
+        r = c.get(f"/search?wait=1&from=milan&to=Paris&out={OUT}&back={BACK}&min_km=300")
+    assert fake.seen[0].dest == "paris" and "From Milan to Paris" in r.text
+    assert 'value="Paris"' in r.text and 'id="pick-dest" aria-controls="to-field" checked' in r.text
+    assert "1 option to Paris." in r.text

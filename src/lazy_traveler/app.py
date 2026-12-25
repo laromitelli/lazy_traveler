@@ -26,13 +26,14 @@ log = logging.getLogger(__name__)
 UPDATES_PER_S = 3  # stream at most this many result updates a second (UI.md, U5)
 
 
-def load_origins(settings: Settings) -> Origins:
+def load_origins(settings: Settings, destinations: bool = False) -> Origins:
+    """The starting cities, or (destinations=True) every city a route reaches."""
     if not settings.db_path.exists():
         log.warning("no database at %s: run `lazy-traveler build-reference`", settings.db_path)
         return Origins([])
     con = connect(settings.db_path)
     try:
-        return Origins.load(con)
+        return Origins.load_destinations(con) if destinations else Origins.load(con)
     finally:
         con.close()
 
@@ -51,12 +52,14 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.origins = load_origins(settings)
+        app.state.destinations = load_origins(settings, destinations=True)
         app.state.searcher = searcher or Searcher(settings)
         yield
         await app.state.searcher.aclose()
 
     app = FastAPI(title="Lazy Traveler", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.origins = Origins([])  # loaded at startup
+    app.state.destinations = Origins([])
     app.mount("/static", StaticFiles(directory=WEB / "static"), name="static")
 
     def page(request: Request, name: str, status: int = 200, **ctx: object) -> HTMLResponse:
@@ -65,7 +68,8 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
 
     def parse(request: Request) -> SearchInput:
         params = {k: request.query_params.getlist(k) for k in request.query_params}
-        return validate(params, request.app.state.origins, max_cap=settings.max_results_cap)
+        return validate(params, request.app.state.origins, max_cap=settings.max_results_cap,
+                        destinations=request.app.state.destinations)  # fmt: skip
 
     def form(request: Request) -> dict[str, object]:
         return form_values({k: request.query_params.getlist(k) for k in request.query_params},
@@ -91,11 +95,15 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
                 request, "search.html", 400, form=form(request), errors=e.errors, title="Search", snap=None
             )
         origin = request.app.state.origins.by_id[s.origin]
-        title = f"From {origin.name_en}"
-        qs = query_string(s, s.origin)
         values = {**form(request), "from": origin.name_en}
+        title = f"From {origin.name_en}"
+        if s.dest:
+            values["to"] = request.app.state.destinations.by_id[s.dest].name_en
+            title += f" to {values['to']}"
+        qs = query_string(s, s.origin)
         if request.query_params.get("wait"):  # no JavaScript: the whole search, then the page
-            return page(request, "search.html", form=values, title=title, snap=await final(request, s))
+            return page(request, "search.html", form=values, title=title, snap=await final(request, s),
+                        dest=values.get("to") if s.dest else None)  # fmt: skip
         return page(request, "search.html", form=values, title=title, snap=None,
                     stream_url=f"/search/stream?{qs}", wait_url=f"/search?wait=1&{qs}")  # fmt: skip
 
@@ -108,19 +116,20 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
             return StreamingResponse(iter([sse("done", f'<div class="empty"><b>Invalid search.</b>{msg}</div>')]),
                                      media_type="text/event-stream")  # fmt: skip
         results = templates.get_template("_results.html")
+        dest = request.app.state.destinations.by_id[s.dest].name_en if s.dest else None
 
         async def events() -> AsyncIterator[str]:
-            yield sse("results", results.render(snap=Snapshot([], [])))
+            yield sse("results", results.render(snap=Snapshot([], []), dest=dest))
             last = 0.0
             pending: Snapshot | None = None
             async for snap in request.app.state.searcher.search(s):
                 if snap.final:
-                    yield sse("done", results.render(snap=snap))
+                    yield sse("done", results.render(snap=snap, dest=dest))
                     return
                 pending = snap
                 if time.monotonic() - last >= 1 / UPDATES_PER_S:
                     last = time.monotonic()
-                    yield sse("results", results.render(snap=pending))
+                    yield sse("results", results.render(snap=pending, dest=dest))
                     pending = None
                 await asyncio.sleep(0)
 
@@ -128,9 +137,12 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
                                  headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})  # fmt: skip
 
     @app.get("/cities", response_class=HTMLResponse)
-    async def cities(request: Request, q: str = Query("", max_length=60)) -> HTMLResponse:
-        origins: Origins = request.app.state.origins
-        return templates.TemplateResponse(request, "_cities.html", {"suggestions": origins.suggest(q)})
+    async def cities(request: Request, q: str = Query("", max_length=60),
+                     field: str = Query("from", pattern="^(from|to)$")) -> HTMLResponse:  # fmt: skip
+        places: Origins = request.app.state.destinations if field == "to" else request.app.state.origins
+        return templates.TemplateResponse(
+            request, "_cities.html", {"suggestions": places.suggest(q), "field": field}
+        )
 
     @app.get("/status", response_class=HTMLResponse)
     async def status(request: Request) -> HTMLResponse:

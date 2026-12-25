@@ -21,6 +21,7 @@ class SearchInput:
     min_km: int = 0
     types: frozenset[str] = frozenset(TYPES)
     max_results: int = 20
+    dest: str | None = None  # city.id; None = anywhere (the default)
 
 
 @dataclass(frozen=True)

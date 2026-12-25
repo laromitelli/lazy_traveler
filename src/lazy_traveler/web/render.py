@@ -8,24 +8,12 @@ from urllib.parse import urlencode
 
 from markupsafe import Markup, escape
 
+from lazy_traveler.cities import COUNTRIES
 from lazy_traveler.providers.base import Leg
 from lazy_traveler.search.engine import Snapshot, display
 from lazy_traveler.search.models import TYPES, OperatorStatus, SearchInput, Trip
 
 TRENITALIA_SITE = "https://www.trenitalia.com/en.html"
-COUNTRIES = {
-    "AD": "Andorra", "AE": "United Arab Emirates", "AL": "Albania", "AM": "Armenia", "AT": "Austria",
-    "AZ": "Azerbaijan", "BA": "Bosnia and Herzegovina", "BE": "Belgium", "BG": "Bulgaria", "BY": "Belarus",
-    "CH": "Switzerland", "CV": "Cape Verde", "CY": "Cyprus", "CZ": "Czechia", "DE": "Germany", "DK": "Denmark",
-    "DZ": "Algeria", "EE": "Estonia", "EG": "Egypt", "ES": "Spain", "FI": "Finland", "FR": "France",
-    "GB": "United Kingdom", "GE": "Georgia", "GR": "Greece", "HR": "Croatia", "HU": "Hungary", "IE": "Ireland",
-    "IL": "Israel", "IS": "Iceland", "IT": "Italy", "JO": "Jordan", "KZ": "Kazakhstan", "LT": "Lithuania",
-    "LU": "Luxembourg", "LV": "Latvia", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro",
-    "MK": "North Macedonia", "MT": "Malta", "NL": "Netherlands", "NO": "Norway", "OM": "Oman", "PL": "Poland",
-    "PT": "Portugal", "RO": "Romania", "RS": "Serbia", "SA": "Saudi Arabia", "SE": "Sweden", "SI": "Slovenia",
-    "SK": "Slovakia", "SM": "San Marino", "TN": "Tunisia", "TR": "Türkiye", "UA": "Ukraine", "UZ": "Uzbekistan",
-    "XK": "Kosovo",
-}  # fmt: skip
 PROBLEM_STATES = {"partial", "unavailable", "blocked", "disabled", "time_limit", "budget"}
 FAILED_STATES = {"unavailable", "blocked", "disabled"}
 
@@ -123,11 +111,13 @@ def all_failed(snap: Snapshot) -> bool:
 def query_string(s: SearchInput, origin_name: str) -> str:
     """The search as a URL, leaving out parameters at their default (U5)."""
     q: dict[str, str] = {"from": origin_name, "out": s.out_date.isoformat(), "back": s.back_date.isoformat()}
+    if s.dest:
+        q["to"] = s.dest
     if s.out_hours != (0, 24):
         q["out_from"], q["out_to"] = map(str, s.out_hours)
     if s.back_hours != (0, 24):
         q["back_from"], q["back_to"] = map(str, s.back_hours)
-    if s.min_km:
+    if s.min_km and not s.dest:
         q["min_km"] = str(s.min_km)
     if s.types != frozenset(TYPES):
         q["types"] = ",".join(t for t in TYPES if t in s.types)
@@ -152,7 +142,7 @@ def form_values(params: Mapping[str, str | Sequence[str]], default_max: int) -> 
         values = [raw_types] if isinstance(raw_types, str) else list(raw_types)
         types = {t for v in values for t in v.split(",")}
     return {
-        "from": one("from"), "out": one("out"), "back": one("back"),
+        "from": one("from"), "to": one("to"), "out": one("out"), "back": one("back"),
         "out_from": one("out_from", "0") or "0", "out_to": one("out_to", "24") or "24",
         "back_from": one("back_from", "0") or "0", "back_to": one("back_to", "24") or "24",
         "min_km": one("min_km", "0") or "0", "max": one("max", str(default_max)) or str(default_max),

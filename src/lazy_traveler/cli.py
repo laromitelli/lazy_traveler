@@ -25,6 +25,7 @@ def main(argv: list[str] | None = None) -> None:
     bk.add_argument("--keep", type=int, default=7)
     se = sub.add_parser("search", help="run one search in the terminal (sends real requests)")
     se.add_argument("--from", dest="origin", required=True, help="starting city, e.g. milan")
+    se.add_argument("--to", default="", help="destination city (optional)")
     se.add_argument("--out", required=True, help="departure date, YYYY-MM-DD")
     se.add_argument("--back", required=True, help="return date, YYYY-MM-DD")
     se.add_argument("--out-hours", default="0-24", help="e.g. 8-14")
@@ -115,10 +116,11 @@ def search(args: argparse.Namespace) -> None:
 
     settings = get_settings()
     (of, ot), (bf, bt) = args.out_hours.split("-"), args.back_hours.split("-")
-    params = {"from": args.origin, "out": args.out, "back": args.back, "out_from": of, "out_to": ot,
+    params = {"from": args.origin, "to": args.to, "out": args.out, "back": args.back, "out_from": of, "out_to": ot,
               "back_from": bf, "back_to": bt, "min_km": args.min_km, "types": args.types, "max": args.max}  # fmt: skip
     try:
-        query = validate(params, load_origins(settings), max_cap=settings.max_results_cap)
+        query = validate(params, load_origins(settings), max_cap=settings.max_results_cap,
+                         destinations=load_origins(settings, destinations=True))  # fmt: skip
     except Invalid as e:
         raise SystemExit("\n".join(f"{k}: {v}" for k, v in e.errors.items())) from None
 

@@ -20,6 +20,7 @@
              aria-autocomplete="list" aria-controls="from-list" aria-expanded="false"{{ invalid('from') }}>
       <ul class="ac" id="from-list" role="listbox" aria-label="Starting cities" hidden></ul>
       {{ error('from') }}
+      <label class="pick-dest"><input type="checkbox" id="pick-dest" aria-controls="to-field"{% if form['to'] %} checked{% endif %}> Choose a destination</label>
     </div>
     <div class="field">
       <label for="out">Departure</label>
@@ -30,6 +31,14 @@
       <label for="back">Return</label>
       <input id="back" name="back" type="date" value="{{ form['back'] }}" min="{{ today }}" required{{ invalid('back') }}>
       {{ error('back') }}
+    </div>
+    {# shown when "Choose a destination" is ticked; without JavaScript it is always shown, and empty means anywhere #}
+    <div class="field city" id="to-field">
+      <label for="to">To</label>
+      <input id="to" name="to" value="{{ form['to'] }}" placeholder="Paris" autocomplete="off" role="combobox"
+             aria-autocomplete="list" aria-controls="to-list" aria-expanded="false"{{ invalid('to') }}>
+      <ul class="ac" id="to-list" role="listbox" aria-label="Destinations" hidden></ul>
+      {{ error('to') }}
     </div>
     <div class="more">
 {{ range('out', 'Leave between') }}

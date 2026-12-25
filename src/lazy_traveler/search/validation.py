@@ -29,7 +29,7 @@ def _int(raw: str | None, default: int) -> int:
 
 
 def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max_cap: int = 100,
-             today: date | None = None) -> SearchInput:  # fmt: skip
+             today: date | None = None, destinations: Origins | None = None) -> SearchInput:  # fmt: skip
     """Raise Invalid with a message per field, or return the search."""
     errors: dict[str, str] = {}
     today = today or today_in_italy()
@@ -51,6 +51,19 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
             errors["from"] = "Choose a starting city from the list."
         else:
             origin = city.id
+
+    # optional destination: any city a route reaches
+    dest = None
+    to_text = (one("to") or "").strip()
+    if to_text:
+        places = destinations or origins
+        place = places.by_id.get(to_text) or places.find(to_text)
+        if place is None:
+            errors["to"] = "Choose a destination from the list."
+        elif place.id == origin:
+            errors["to"] = "The destination is the starting city."
+        else:
+            dest = place.id
 
     dates: dict[str, date] = {}
     for name, label in (("out", "departure"), ("back", "return")):
@@ -120,4 +133,4 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
         raise Invalid(errors)
     assert origin is not None
     return SearchInput(origin, dates["out"], dates["back"], hours["out"], hours["back"], min_km,
-                       frozenset(types), max_results)  # fmt: skip
+                       frozenset(types), max_results, dest)  # fmt: skip

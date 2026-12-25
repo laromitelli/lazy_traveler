@@ -27,7 +27,7 @@ from lazy_traveler.providers.http import OperatorClient
 from lazy_traveler.providers.places import destinations, origin_stops
 from lazy_traveler.search.cache import PriceCache
 from lazy_traveler.search.models import OperatorStatus, SearchInput, Trip
-from lazy_traveler.search.pairing import CityInfo, pair, ranked
+from lazy_traveler.search.pairing import CityInfo, options, pair, ranked
 
 log = logging.getLogger(__name__)
 
@@ -109,7 +109,11 @@ class Searcher:
             if not stops:
                 continue  # this operator doesn't serve the starting city
             dests = destinations(con, name, s.origin, max_age_days=self.settings.route_max_age_days,
-                                 min_km=s.min_km)  # fmt: skip
+                                 min_km=0 if s.dest else s.min_km)  # fmt: skip
+            if s.dest:
+                dests = [d for d in dests if d.city == s.dest]
+                if not dests:
+                    continue  # this operator has no direct route there
             cap = self.settings.destination_cap(name)
             if cap is not None and name not in CAP_COUNTS_REQUESTS:
                 dests = dests[:cap]  # farthest first (P4); indicative prices not used yet
@@ -178,8 +182,7 @@ class Searcher:
                 for t in done:
                     del tasks[t]
                 if done:  # also when only the progress moved: the page shows it
-                    now = ranked(pair((x for ls in legs_by_key.values() for x in ls), s, cities,
-                                      self.settings.same_day_gap_min).values(), s.max_results)  # fmt: skip
+                    now = self._trips(legs_by_key, s, cities)
                     yield Snapshot(
                         now,
                         statuses,
@@ -196,8 +199,7 @@ class Searcher:
                 await asyncio.gather(*tasks, return_exceptions=True)
         for p in plans:
             finish(p.status, self.clients[p.operator])
-        final = ranked(pair((x for ls in legs_by_key.values() for x in ls), s, cities,
-                            self.settings.same_day_gap_min).values(), s.max_results)  # fmt: skip
+        final = self._trips(legs_by_key, s, cities)
         yield Snapshot(
             final,
             statuses,
@@ -206,6 +208,15 @@ class Searcher:
             requests=budget.used,
             destinations=len(cities),
         )
+
+    def _trips(
+        self, legs_by_key: dict[str, list[Leg]], s: SearchInput, cities: dict[str, CityInfo]
+    ) -> list[Trip]:
+        legs = [x for ls in legs_by_key.values() for x in ls]
+        gap = self.settings.same_day_gap_min
+        if s.dest:
+            return options(legs, s, s.dest, cities[s.dest], gap, s.max_results) if s.dest in cities else []
+        return ranked(pair(legs, s, cities, gap).values(), s.max_results)
 
     async def _one(self, plan: Plan, req: Request, budget: Budget, legs_by_key: dict[str, list[Leg]],
                    start: Callable[[Plan, Request], None],

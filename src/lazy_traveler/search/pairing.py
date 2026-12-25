@@ -77,3 +77,38 @@ def pair(legs: Iterable[Leg], s: SearchInput, cities: dict[str, CityInfo], gap_m
 
 def ranked(trips: Iterable[Trip], limit: int) -> list[Trip]:
     return sorted(trips, key=lambda t: (t.total_eur, t.travel_min, t.city))[:limit]
+
+
+def options(
+    legs: Iterable[Leg], s: SearchInput, city: str, info: CityInfo, gap_min: int, limit: int
+) -> list[Trip]:
+    """With a chosen destination: the cheapest outbound + return combinations to it, not only the best one."""
+    outs = [
+        x
+        for x in legs
+        if usable(x, s) and x.direction == "out" and x.from_city == s.origin and x.to_city == city
+    ]
+    backs = [
+        x
+        for x in legs
+        if usable(x, s) and x.direction == "back" and x.from_city == city and x.to_city == s.origin
+    ]
+    trips = []
+    for o in outs:
+        for b in backs:
+            if fits_same_day(o, b, gap_min):
+                f = fees(o, b)
+                trips.append(
+                    Trip(
+                        city,
+                        info.name,
+                        info.country,
+                        info.distance_km,
+                        o,
+                        b,
+                        o.price_eur + b.price_eur + f,
+                        f,
+                    )
+                )
+    trips.sort(key=lambda t: (t.total_eur, t.travel_min, t.out.departure, t.back.departure))
+    return trips[:limit]

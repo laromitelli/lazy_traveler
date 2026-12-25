@@ -1,4 +1,5 @@
-"""Starting-city autocomplete (docs/UI.md, U4). The ~105 starting cities are held in memory."""
+"""City autocomplete (docs/UI.md, U4): the ~105 starting cities, and every city with a route for the optional
+destination. Both lists are held in memory."""
 
 import json
 import sqlite3
@@ -6,7 +7,19 @@ from dataclasses import dataclass
 
 from lazy_traveler.geo import norm
 
-COUNTRY_NAMES = {"IT": "Italy"}
+COUNTRIES = {
+    "AD": "Andorra", "AE": "United Arab Emirates", "AL": "Albania", "AM": "Armenia", "AT": "Austria",
+    "AZ": "Azerbaijan", "BA": "Bosnia and Herzegovina", "BE": "Belgium", "BG": "Bulgaria", "BY": "Belarus",
+    "CH": "Switzerland", "CV": "Cape Verde", "CY": "Cyprus", "CZ": "Czechia", "DE": "Germany", "DK": "Denmark",
+    "DZ": "Algeria", "EE": "Estonia", "EG": "Egypt", "ES": "Spain", "FI": "Finland", "FR": "France",
+    "GB": "United Kingdom", "GE": "Georgia", "GR": "Greece", "HR": "Croatia", "HU": "Hungary", "IE": "Ireland",
+    "IL": "Israel", "IS": "Iceland", "IT": "Italy", "JO": "Jordan", "KZ": "Kazakhstan", "LT": "Lithuania",
+    "LU": "Luxembourg", "LV": "Latvia", "MA": "Morocco", "MC": "Monaco", "MD": "Moldova", "ME": "Montenegro",
+    "MK": "North Macedonia", "MT": "Malta", "NL": "Netherlands", "NO": "Norway", "OM": "Oman", "PL": "Poland",
+    "PT": "Portugal", "RO": "Romania", "RS": "Serbia", "SA": "Saudi Arabia", "SE": "Sweden", "SI": "Slovenia",
+    "SK": "Slovakia", "SM": "San Marino", "TN": "Tunisia", "TR": "Türkiye", "UA": "Ukraine", "UZ": "Uzbekistan",
+    "XK": "Kosovo",
+}  # fmt: skip
 MAX_SUGGESTIONS = 8
 
 
@@ -22,7 +35,7 @@ class Origin:
 
     @property
     def detail(self) -> str:
-        country = COUNTRY_NAMES.get(self.country, self.country)
+        country = COUNTRIES.get(self.country, self.country)
         return f"{self.name_local}, {country}" if self.name_local != self.name_en else country
 
 
@@ -33,10 +46,21 @@ class Origins:
 
     @classmethod
     def load(cls, con: sqlite3.Connection) -> "Origins":
+        """The starting cities."""
+        return cls._load(con, "c.is_origin = 1")
+
+    @classmethod
+    def load_destinations(cls, con: sqlite3.Connection) -> "Origins":
+        """Every city some route reaches (destination field). New cities from a route refresh appear after
+        an app restart."""
+        return cls._load(con, "c.id IN (SELECT DISTINCT to_city FROM route)")
+
+    @classmethod
+    def _load(cls, con: sqlite3.Connection, where: str) -> "Origins":
         rows = con.execute(
             "SELECT c.id, c.name_en, c.name_local, c.aliases, c.country, count(DISTINCT ol.operator) AS ops "
             "FROM city c LEFT JOIN operator_location ol ON ol.city_id = c.id "
-            "WHERE c.is_origin = 1 GROUP BY c.id"
+            f"WHERE {where} GROUP BY c.id"
         )
         out = []
         for r in rows:
