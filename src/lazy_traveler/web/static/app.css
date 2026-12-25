@@ -117,8 +117,11 @@ footer a { color: inherit; }
 .op span.where { flex-basis: 100%; white-space: normal; font-size: 12.5px; }
 .leg { padding: 2px 0; }
 /* optional destination */
-.field label.pick-dest { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 8px 0 0; color: var(--ink); font-weight: 400; cursor: pointer; }
-.pick-dest input { width: auto; margin: 0; }
+/* flags under a field (Everywhere, One way): lighter text when off, normal when on */
+.field label.flag { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; margin: 8px 0 0; color: var(--muted); font-weight: 400; cursor: pointer; }
+.field label.flag:has(input:checked) { color: var(--ink); }
+.flag input { width: auto; margin: 0; }
+.field.off { opacity: .45; }
 #to-field[hidden] { display: none; }
 #to-field label small { color: var(--muted); font-weight: normal; }
 input:disabled { opacity: .5; }

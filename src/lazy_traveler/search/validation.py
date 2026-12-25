@@ -65,8 +65,11 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
         else:
             dest = place.id
 
+    one_way = (one("oneway") or "").strip().lower() in ("1", "on", "true", "yes")
     dates: dict[str, date] = {}
     for name, label in (("out", "departure"), ("back", "return")):
+        if name == "back" and one_way:
+            continue
         raw = (one(name) or "").strip()
         if not raw:
             errors[name] = f"Choose a {label} date."
@@ -82,11 +85,16 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
             errors[name] = f"The {label} date is more than a year away."
         else:
             dates[name] = d
+    if one_way and "out" in dates:
+        dates["back"] = dates["out"]
     if "out" in dates and "back" in dates and dates["back"] < dates["out"]:
         errors["back"] = "The return date is before the departure."
 
-    hours = {}
+    hours: dict[str, tuple[int, int]] = {}
     for prefix, label in (("out", "Leave between"), ("back", "Come back between")):
+        if prefix == "back" and one_way:
+            hours["back"] = (0, 24)
+            continue
         try:
             lo, hi = _int(one(f"{prefix}_from"), 0), _int(one(f"{prefix}_to"), 24)
         except ValueError:
@@ -97,7 +105,7 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
         else:
             hours[prefix] = (lo, hi)
     if (
-        "out" in dates and "back" in dates and dates["out"] == dates["back"]
+        not one_way and "out" in dates and "back" in dates and dates["out"] == dates["back"]
         and "out" in hours and "back" in hours and hours["back"][1] <= hours["out"][0]
     ):  # fmt: skip
         errors["back_from"] = "Same-day return: the return hours must end after the departure hours start."
@@ -133,4 +141,4 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
         raise Invalid(errors)
     assert origin is not None
     return SearchInput(origin, dates["out"], dates["back"], hours["out"], hours["back"], min_km,
-                       frozenset(types), max_results, dest)  # fmt: skip
+                       frozenset(types), max_results, dest, one_way)  # fmt: skip

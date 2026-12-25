@@ -409,3 +409,57 @@ async def test_engine_with_destination(db_path: Path) -> None:
     assert [t.total_eur for t in final.trips] == [Decimal("60"), Decimal("70")]
     none = (await collect(searcher(db_path, Fake(ANSWERS)), search_input(dest="rome")))[-1]
     assert none.trips == [] and none.destinations == 0
+
+
+# --- one way -------------------------------------------------------------------------------------------
+
+
+def test_one_way_validation(con: sqlite3.Connection) -> None:
+    o = Origins.load(con)
+    s = validate({"from": "milan", "out": "2027-02-14", "oneway": "1", "back_to": "3"}, o, today=TODAY)
+    assert s.one_way and s.back_date == OUT and s.back_hours == (0, 24)
+    with pytest.raises(Invalid) as e:  # without the flag the return is still required
+        validate({"from": "milan", "out": "2027-02-14"}, o, today=TODAY)
+    assert "back" in e.value.errors
+
+
+def test_one_way_pairing() -> None:
+    from lazy_traveler.search.pairing import options
+
+    legs = [
+        leg("out", "milan", "paris", "09:00", "30"), leg("out", "milan", "paris", "12:00", "20", op="flixbus", fee="1.39"),
+        leg("out", "milan", "lanzarote", "09:00", "40"),  # no return needed
+        leg("back", "paris", "milan", "18:00", "1"),  # ignored
+    ]  # fmt: skip
+    s = search_input(one_way=True)
+    trips = pair(legs, s, CITIES, 90)
+    assert trips["paris"].back is None and trips["paris"].total_eur == Decimal("21.39")
+    assert trips["lanzarote"].total_eur == Decimal("40") and trips["lanzarote"].legs == (
+        trips["lanzarote"].out,
+    )
+    assert [t.total_eur for t in options(legs, s, "paris", CITIES["paris"], 90, 5)] == [
+        Decimal("21.39"),
+        Decimal("30"),
+    ]
+
+
+class OutThenBack(Fake):
+    """Asks the outbound first and the return as a follow-up, like most real operators."""
+
+    def plan(self, trip: TripQuery, destinations: list[Destination]) -> list[Request]:
+        return [replace(r, direction="out") for r in super().plan(trip, destinations)]
+
+    def follow_up(self, trip: TripQuery, request: Request, legs: list[Leg]) -> list[Request]:
+        if request.direction != "out":
+            return []
+        return [replace(request, key=request.key + "|back", direction="back")]
+
+
+async def test_one_way_sends_no_return_requests(db_path: Path) -> None:
+    add_routes(db_path)
+    fake = OutThenBack(ANSWERS)
+    final = (await collect(searcher(db_path, fake), search_input(one_way=True)))[-1]
+    assert fake.calls == 2 and [t.city for t in final.trips] == ["paris", "lanzarote"]
+    fake = OutThenBack(ANSWERS)
+    await collect(searcher(db_path, fake), search_input(min_km=1))
+    assert fake.calls == 4  # round trip: outbound and return per destination

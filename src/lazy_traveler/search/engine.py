@@ -159,8 +159,8 @@ class Searcher:
             tasks[asyncio.ensure_future(work)] = plan
 
         def start(plan: Plan, req: Request) -> None:
-            if req.key in seen:
-                return
+            if req.key in seen or (s.one_way and req.direction == "back"):
+                return  # repeated, or a return on a one-way search
             seen.add(req.key)
             spawn(plan, self._one(plan, req, budget, legs_by_key, start, spawn))
 

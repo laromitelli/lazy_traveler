@@ -71,7 +71,7 @@ def operator_label(leg: Leg) -> str:
 
 def checked_ago(trip: Trip, now: datetime | None = None) -> str:
     now = now or datetime.now(UTC)
-    oldest = min(trip.out.fetched_at, trip.back.fetched_at)
+    oldest = min(leg.fetched_at for leg in trip.legs)
     minutes = int((now - oldest).total_seconds() // 60)
     return "checked just now" if minutes < 1 else f"checked {minutes} min ago"
 
@@ -110,12 +110,16 @@ def all_failed(snap: Snapshot) -> bool:
 
 def query_string(s: SearchInput, origin_name: str) -> str:
     """The search as a URL, leaving out parameters at their default (U5)."""
-    q: dict[str, str] = {"from": origin_name, "out": s.out_date.isoformat(), "back": s.back_date.isoformat()}
+    q: dict[str, str] = {"from": origin_name, "out": s.out_date.isoformat()}
+    if s.one_way:
+        q["oneway"] = "1"
+    else:
+        q["back"] = s.back_date.isoformat()
     if s.dest:
         q["to"] = s.dest
     if s.out_hours != (0, 24):
         q["out_from"], q["out_to"] = map(str, s.out_hours)
-    if s.back_hours != (0, 24):
+    if s.back_hours != (0, 24) and not s.one_way:
         q["back_from"], q["back_to"] = map(str, s.back_hours)
     if s.min_km != DEFAULT_MIN_KM and not s.dest:
         q["min_km"] = str(s.min_km)
@@ -142,7 +146,7 @@ def form_values(params: Mapping[str, str | Sequence[str]], default_max: int) -> 
         values = [raw_types] if isinstance(raw_types, str) else list(raw_types)
         types = {t for v in values for t in v.split(",")}
     return {
-        "from": one("from"), "to": one("to"), "out": one("out"), "back": one("back"),
+        "from": one("from"), "to": one("to"), "oneway": bool(one("oneway")), "out": one("out"), "back": one("back"),
         "out_from": one("out_from", "0") or "0", "out_to": one("out_to", "24") or "24",
         "back_from": one("back_from", "0") or "0", "back_to": one("back_to", "24") or "24",
         "min_km": one("min_km", str(DEFAULT_MIN_KM)) or str(DEFAULT_MIN_KM), "max": one("max", str(default_max)) or str(default_max),

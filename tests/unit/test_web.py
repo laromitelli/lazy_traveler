@@ -130,14 +130,42 @@ def test_destination_field_and_autocomplete(db_path: Path) -> None:
         assert 'name="min_km" type="number" min="0" max="3000" step="50" value="100"' in home
         assert '<script src="/static/form.js"></script>' in home
         assert (
-            'id="pick-dest"' in home
+            'id="everywhere" aria-controls="to-field" checked>' in home
             and 'name="to"' in home
-            and 'id="pick-dest" aria-controls="to-field">' in home
+            and 'id="oneway" name="oneway" value="1" aria-controls="back">' in home
         )
         assert "Arrecife" in c.get("/cities?field=to&q=arre").text
         assert "Arrecife" not in c.get("/cities?q=arre").text  # not a starting city
         assert c.get("/cities?field=x&q=a").status_code == 422
         r = c.get(f"/search?wait=1&from=milan&to=Paris&out={OUT}&back={BACK}&min_km=300")
     assert fake.seen[0].dest == "paris" and "From Milan to Paris" in r.text
-    assert 'value="Paris"' in r.text and 'id="pick-dest" aria-controls="to-field" checked' in r.text
+    assert 'value="Paris"' in r.text and 'id="everywhere" aria-controls="to-field">' in r.text  # unticked
     assert "1 option to Paris." in r.text
+
+
+def test_one_way_page_and_url(db_path: Path) -> None:
+    c, fake = client(db_path)
+    with c:
+        r = c.get(f"/search?from=milan&out={OUT}&oneway=1")
+    assert r.status_code == 200
+    assert f'data-stream="/search/stream?from=milan&amp;out={OUT}&amp;oneway=1"' in r.text
+    assert 'name="oneway" value="1" aria-controls="back" checked' in r.text
+    assert (
+        'id="back" name="back" type="date" value="" min=' in r.text
+        and " disabled" in r.text.split('id="back"')[1][:120]
+    )
+
+
+def test_one_way_card_has_one_leg() -> None:
+    from jinja2 import Environment, FileSystemLoader
+
+    from lazy_traveler.app import WEB
+    from lazy_traveler.web.render import HELPERS
+
+    env = Environment(loader=FileSystemLoader(WEB / "templates"), autoescape=True)
+    env.globals.update(HELPERS)
+    t = trip()
+    html = env.get_template("_results.html").render(
+        snap=Snapshot([replace(t, back=None, total_eur=Decimal("26.38"))], [], final=True, destinations=1)
+    )
+    assert html.count('class="leg"') == 1 and "€26.38" in html and ">Back<" not in html

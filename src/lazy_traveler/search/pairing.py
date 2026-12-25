@@ -25,8 +25,10 @@ def usable(leg: Leg, s: SearchInput) -> bool:
     return leg.type in s.types and leg.departure.date() == day and in_hours(leg.departure, hours)
 
 
-def fees(out: Leg, back: Leg) -> Decimal:
+def fees(out: Leg, back: Leg | None) -> Decimal:
     """One FlixBus booking covers both legs: its fee counts once (S6)."""
+    if back is None:
+        return out.fee_eur
     if out.operator == back.operator == "flixbus":
         return max(out.fee_eur, back.fee_eur)
     return out.fee_eur + back.fee_eur
@@ -37,6 +39,11 @@ def fits_same_day(out: Leg, back: Leg, gap_min: int) -> bool:
         return True
     arrival = out.arrival or out.departure + UNKNOWN_ARRIVAL
     return back.departure >= arrival + timedelta(minutes=gap_min)
+
+
+def one_way_trip(city: str, info: CityInfo, leg: Leg) -> Trip:
+    f = fees(leg, None)
+    return Trip(city, info.name, info.country, info.distance_km, leg, None, leg.price_eur + f, f)
 
 
 def best_trip(city: str, info: CityInfo, outs: list[Leg], backs: list[Leg], gap_min: int) -> Trip | None:
@@ -69,6 +76,11 @@ def pair(legs: Iterable[Leg], s: SearchInput, cities: dict[str, CityInfo], gap_m
         elif leg.direction == "back" and leg.to_city == s.origin and leg.from_city in cities:
             backs[leg.from_city].append(leg)
     trips = {}
+    if s.one_way:
+        for city, legs_out in outs.items():
+            trips[city] = min((one_way_trip(city, cities[city], x) for x in legs_out),
+                              key=lambda t: (t.total_eur, t.travel_min))  # fmt: skip
+        return trips
     for city in outs.keys() & backs.keys():
         if t := best_trip(city, cities[city], outs[city], backs[city], gap_min):
             trips[city] = t
@@ -94,6 +106,10 @@ def options(
         if usable(x, s) and x.direction == "back" and x.from_city == city and x.to_city == s.origin
     ]
     trips = []
+    if s.one_way:
+        trips = [one_way_trip(city, info, o) for o in outs]
+        trips.sort(key=lambda t: (t.total_eur, t.travel_min, t.out.departure))
+        return trips[:limit]
     for o in outs:
         for b in backs:
             if fits_same_day(o, b, gap_min):
@@ -110,5 +126,5 @@ def options(
                         f,
                     )
                 )
-    trips.sort(key=lambda t: (t.total_eur, t.travel_min, t.out.departure, t.back.departure))
+    trips.sort(key=lambda t: (t.total_eur, t.travel_min, t.out.departure, t.legs[-1].departure))
     return trips[:limit]

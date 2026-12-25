@@ -44,16 +44,16 @@
   setup('from');
   setup('to');
 
-  // "Choose a destination": shows the To field; unticked, the field is disabled so it isn't sent.
-  // A fixed destination makes the minimum distance meaningless, so that field is turned off meanwhile.
-  var box = document.getElementById('pick-dest'), wrap = document.getElementById('to-field'),
+  // "Everywhere" (the default) hides the To field; unticked, it shows it. A hidden field is disabled so it
+  // isn't sent. A fixed destination makes the minimum distance meaningless, so that field is turned off then.
+  var box = document.getElementById('everywhere'), wrap = document.getElementById('to-field'),
       to = document.getElementById('to'), km = document.getElementById('min_km');
   if (!box || !wrap || !to) return;
   function sync(focus) {
-    wrap.hidden = !box.checked;
-    to.disabled = !box.checked;
-    if (km) km.disabled = box.checked;
-    if (focus && box.checked) to.focus();
+    wrap.hidden = box.checked;
+    to.disabled = box.checked;
+    if (km) km.disabled = !box.checked;
+    if (focus && !box.checked) to.focus();
   }
   box.addEventListener('change', function () { sync(true); });
   sync(false);

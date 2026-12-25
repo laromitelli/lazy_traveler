@@ -23,35 +23,38 @@ class SearchInput:
     types: frozenset[str] = frozenset(TYPES)
     max_results: int = 20
     dest: str | None = None  # city.id; None = anywhere (the default)
+    one_way: bool = False  # no return: back_date equals out_date and is not used
 
 
 @dataclass(frozen=True)
 class Trip:
-    """One result row: an outbound and a return leg between the same two cities."""
+    """One result row: an outbound and (unless one-way) a return leg between the same two cities."""
 
     city: str
     city_name: str
     country: str
     distance_km: float
     out: Leg
-    back: Leg
+    back: Leg | None  # None on a one-way search
     total_eur: Decimal  # both prices plus booking fees
     fees_eur: Decimal
 
     @property
+    def legs(self) -> tuple[Leg, ...]:
+        return (self.out,) if self.back is None else (self.out, self.back)
+
+    @property
     def operators(self) -> tuple[str, ...]:
-        return tuple(dict.fromkeys((self.out.operator, self.back.operator)))
+        return tuple(dict.fromkeys(leg.operator for leg in self.legs))
 
     @property
     def types(self) -> tuple[str, ...]:
-        return tuple(dict.fromkeys((self.out.type, self.back.type)))
+        return tuple(dict.fromkeys(leg.type for leg in self.legs))
 
     @property
     def travel_min(self) -> int:
         """For ties: total time on board; unknown durations (Wizz Air) count as long."""
-        return sum(
-            leg.duration_min if leg.duration_min is not None else 24 * 60 for leg in (self.out, self.back)
-        )
+        return sum(leg.duration_min if leg.duration_min is not None else 24 * 60 for leg in self.legs)
 
 
 @dataclass

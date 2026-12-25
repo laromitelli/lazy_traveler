@@ -155,15 +155,15 @@ One card per **destination city**, cheapest first:
 
 ## Optional destination (added after M6)
 
-- Under From, a **Choose a destination** checkbox. Ticking it shows a **To**
-  field, with the same autocomplete. The list holds every city that a route
+- Under From, an **Everywhere** checkbox, ticked by default. Unticking it
+  shows a **To** field, with the same autocomplete. The list holds every city that a route
   reaches (about 860), not only the starting cities. Cities added by a route
   refresh appear after an app restart.
 - With a destination, "At least (km)" is turned off. The results list the
   cheapest **outbound + return combinations** to that city, up to the
   Results number, instead of one card per city. Only operators with a
   direct route there are asked, so the search sends a handful of requests.
-- Unticked, the To field is disabled, so it isn't sent. Without JavaScript
+- While Everywhere is ticked, the To field is disabled, so it isn't sent. Without JavaScript
   the field is always shown, and leaving it empty means anywhere.
 - URL: `&to=<city id>`. Errors: "Choose a destination from the list.", "The
   destination is the starting city." Empty states: "No direct routes to X",
@@ -171,6 +171,17 @@ One card per **destination city**, cheapest first:
 - First run: Milan → Barcelona, 20 → 23 Jan 2027, gave 5 options in a few
   seconds. The cheapest was €34.98: easyJet out from Malpensa, Ryanair back
   to Bergamo.
+
+## One way (added after M6)
+
+- Under Return, a **One way** checkbox. Ticking it disables the return date
+  and the "Come back between" hours. Each card then has only the outbound
+  leg, and its total is that price plus any FlixBus fee.
+- No return requests are sent. Most operators ask the return as a
+  follow-up, so a one-way search sends about half the requests. Wizz Air is
+  the exception: one request returns both directions.
+- URL: `&oneway=1`, without `back`. CLI: `search --one-way`.
+- Flag labels (Everywhere, One way) are lighter when off and dark when on.
 
 ## Form defaults (added after M6)
 

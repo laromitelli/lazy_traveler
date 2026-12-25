@@ -27,7 +27,8 @@ def main(argv: list[str] | None = None) -> None:
     se.add_argument("--from", dest="origin", required=True, help="starting city, e.g. milan")
     se.add_argument("--to", default="", help="destination city (optional)")
     se.add_argument("--out", required=True, help="departure date, YYYY-MM-DD")
-    se.add_argument("--back", required=True, help="return date, YYYY-MM-DD")
+    se.add_argument("--back", default="", help="return date, YYYY-MM-DD (not with --one-way)")
+    se.add_argument("--one-way", action="store_true", help="no return")
     se.add_argument("--out-hours", default="0-24", help="e.g. 8-14")
     se.add_argument("--back-hours", default="0-24")
     se.add_argument("--min-km", default="100")
@@ -116,7 +117,7 @@ def search(args: argparse.Namespace) -> None:
 
     settings = get_settings()
     (of, ot), (bf, bt) = args.out_hours.split("-"), args.back_hours.split("-")
-    params = {"from": args.origin, "to": args.to, "out": args.out, "back": args.back, "out_from": of, "out_to": ot,
+    params = {"from": args.origin, "to": args.to, "oneway": "1" if args.one_way else "", "out": args.out, "back": args.back, "out_from": of, "out_to": ot,
               "back_from": bf, "back_to": bt, "min_km": args.min_km, "types": args.types, "max": args.max}  # fmt: skip
     try:
         query = validate(params, load_origins(settings), max_cap=settings.max_results_cap,
@@ -132,7 +133,7 @@ def search(args: argparse.Namespace) -> None:
                     continue
                 for i, t in enumerate(snap.trips, 1):
                     print(f"{i:>3}. {t.city_name:<22} {t.distance_km:>5.0f} km  €{t.total_eur}")
-                    for leg in (t.out, t.back):
+                    for leg in t.legs:
                         arr = f"{leg.arrival:%H:%M}" if leg.arrival else "?"
                         kind = " from" if leg.price_kind == "from" else ""
                         print(
