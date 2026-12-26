@@ -31,6 +31,20 @@ def origin_stops(con: sqlite3.Connection, operator: str, city: str) -> tuple[Sto
     return tuple(sorted(_stops(con, operator, codes).values(), key=lambda s: s.code))
 
 
+def city_size(con: sqlite3.Connection) -> dict[str, int]:
+    """A stand-in for city size: direct routes reaching the city, by any operator from any starting city.
+    Counted as arrivals because the route table holds routes from the Italian starting cities only, so a
+    foreign hub (Paris, Zurich) has few departures in it but many arrivals. Busy cities also tend to have
+    the cheapest fares."""
+    return dict(con.execute("SELECT to_city, count(*) FROM route GROUP BY to_city").fetchall())
+
+
+def by_size(dests: list[Destination], size: dict[str, int]) -> list[Destination]:
+    """Biggest destination cities first, farther first among equals. Searches ask the first ones when an
+    operator has more destinations than its cap (P4)."""
+    return sorted(dests, key=lambda d: (-size.get(d.city, 0), -d.distance_km, d.city))
+
+
 def destinations(con: sqlite3.Connection, operator: str, city: str, *, today: date | None = None,
                  max_age_days: int = 60, min_km: float = 0) -> list[Destination]:  # fmt: skip
     """Destination cities with a direct route from `city`, farthest first, routes seen recently (N3)."""

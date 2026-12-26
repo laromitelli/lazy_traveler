@@ -33,7 +33,7 @@ class Settings(BaseSettings):
 
     cap_wizzair: int = 80
     cap_easyjet: int = 60
-    cap_flixbus: int = 40
+    cap_flixbus: int = 80
     cap_trenitalia: int = 25
 
     cache_fresh_s: int = 900

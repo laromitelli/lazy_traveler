@@ -24,7 +24,7 @@ from lazy_traveler.providers.base import (
     TripQuery,
 )
 from lazy_traveler.providers.http import OperatorClient
-from lazy_traveler.providers.places import destinations, origin_stops
+from lazy_traveler.providers.places import by_size, city_size, destinations, origin_stops
 from lazy_traveler.search.cache import PriceCache
 from lazy_traveler.search.models import OperatorStatus, SearchInput, Trip
 from lazy_traveler.search.pairing import CityInfo, options, pair, ranked
@@ -101,6 +101,7 @@ class Searcher:
     def plans(self, con: sqlite3.Connection, s: SearchInput) -> tuple[list[Plan], dict[str, CityInfo]]:
         cities: dict[str, CityInfo] = {}
         plans = []
+        size = city_size(con)
         for name, p in self.providers.items():
             if not (p.types & s.types):
                 continue
@@ -114,9 +115,10 @@ class Searcher:
                 dests = [d for d in dests if d.city == s.dest]
                 if not dests:
                     continue  # this operator has no direct route there
+            dests = by_size(dests, size)  # biggest cities first: they have the busy, cheap routes
             cap = self.settings.destination_cap(name)
             if cap is not None and name not in CAP_COUNTS_REQUESTS:
-                dests = dests[:cap]  # farthest first (P4); indicative prices not used yet
+                dests = dests[:cap]
             trip = TripQuery(s.origin, stops, s.out_date, s.back_date, s.out_hours, s.back_hours)
             reqs = p.plan(trip, dests)
             if cap is not None and name in CAP_COUNTS_REQUESTS:

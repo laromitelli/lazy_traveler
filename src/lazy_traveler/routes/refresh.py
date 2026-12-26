@@ -14,6 +14,7 @@ from datetime import date
 import httpx
 
 from lazy_traveler.net import async_client
+from lazy_traveler.providers.places import city_size
 from lazy_traveler.routes import sources
 from lazy_traveler.routes.fetch import Fetcher, FormatChanged
 from lazy_traveler.routes.store import (
@@ -71,12 +72,6 @@ async def refresh_network(con: sqlite3.Connection, operator: str, opts: Options)
         )
     record(con, run)
     return run
-
-
-def city_size(con: sqlite3.Connection) -> dict[str, int]:
-    """A stand-in for city size: direct routes from the city by any operator (Milan and Rome have
-    hundreds, a small capoluogo a handful)."""
-    return dict(con.execute("SELECT from_city, count(*) FROM route GROUP BY from_city").fetchall())
 
 
 def pairs_to_probe(

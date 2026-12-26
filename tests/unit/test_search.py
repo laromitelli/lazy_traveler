@@ -489,3 +489,16 @@ def test_options_merge_one_train_at_two_stations() -> None:
     outs = [t.out for t in trips]
     assert rogoredo in outs and garibaldi not in outs  # same train: the shorter ride kept
     assert other in outs and bus1 in outs and bus2 in outs  # different train; buses have no number
+
+
+def test_destinations_biggest_cities_first() -> None:
+    from lazy_traveler.providers.places import by_size
+
+    far_small = Destination("laureana", (), 961.0)
+    near_big = Destination("zurich", (), 220.0)
+    mid_big = Destination("rome", (), 480.0)
+    tie_far = Destination("lisbon", (), 1683.0)
+    tie_near = Destination("lyon", (), 330.0)
+    size = {"zurich": 120, "rome": 300, "laureana": 2}
+    order = [d.city for d in by_size([far_small, near_big, mid_big, tie_far, tie_near], size)]
+    assert order == ["rome", "zurich", "laureana", "lisbon", "lyon"]  # equal size (0): farther first

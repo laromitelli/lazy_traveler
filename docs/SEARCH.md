@@ -150,7 +150,7 @@ train destinations.
 | Ryanair | 1 per home airport (out, all destinations) + 1 per destination country × home airport (back) | none needed (~70 for Milan) | 3 | 15 s |
 | Wizz Air | 1 per destination (out and back together) | 80 destinations | 3 | 15 s |
 | easyJet | 1 per route out; back only if an outbound exists | 60 routes | 4 | 15 s |
-| FlixBus | 2 per destination | 40 destinations | 4 | 15 s |
+| FlixBus | 2 per destination | 80 destinations | 4 | 15 s |
 | Trenitalia | 1–3 pages per direction per destination | 25 destinations, 3 pages per direction | 3 | 20 s |
 
 - **Whole search:** at most **500 requests** and **60 seconds**. After 60 s
@@ -288,3 +288,20 @@ The same rules run on the server; the page's checks are only for speed.
 - Booking links still to check: Wizz Air and easyJet in a normal browser; no
   Trenitalia deep link yet (show train, time and stations, link to the
   Trenitalia site).
+
+
+## Which destinations a search asks (changed after M6, 2026-12-26)
+
+- When an operator has more destinations than its cap, a search used to ask
+  the **farthest** ones. From Milan, FlixBus asked only 40 of its 320
+  destinations, all between Lisbon and about 960 km away, so Zurich (€37
+  return), Rome, Venice and Bologna were never asked in an Everywhere search.
+- Now the **biggest cities go first**: those that the most direct routes reach, by
+  any operator, farther first among equals. Busy routes are where the cheap
+  fares are. The minimum distance still filters first.
+- The FlixBus cap went from 40 to 80 destinations, since its answers are
+  fast. Trenitalia stays at 25, because its requests are slow.
+- "Size" counts routes **arriving** at a city, because the route table holds
+  routes from the Italian starting cities only. Counting departures would
+  make Paris or Zurich look tiny. Preview for Milan by FlixBus: Rome is 1st,
+  Venice 3rd, Bologna 6th, Paris 20th, Zurich 33rd, all within the 80.

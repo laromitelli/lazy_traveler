@@ -8,7 +8,7 @@ def test_defaults_match_search_design() -> None:
     assert (s.host, s.port) == ("127.0.0.1", 8090)
     assert s.search_max_requests == 500 and s.search_deadline_s == 60
     assert s.cache_fresh_s == 900 and s.cache_stale_s == 3600 and s.cache_empty_s == 21600
-    assert s.destination_cap("flixbus") == 40
+    assert s.destination_cap("flixbus") == 80
     assert s.destination_cap("ryanair") is None
 
 

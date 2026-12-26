@@ -247,11 +247,11 @@ def test_trenitalia_pairs_big_cities_first_and_by_city(con: sqlite3.Connection) 
     from lazy_traveler.routes.store import Index
 
     today = TODAY.isoformat()
-    with con:  # rome is big, milan medium, bergamo has no routes
+    with con:  # rome is big, milan medium, bergamo has no routes arriving
         con.executemany(
             "INSERT INTO route VALUES ('ryanair', ?, ?, ?, ?, 'plane', 0, ?, ?)",
-            [("FCO", f"X{i}", "rome", "paris", today, today) for i in range(5)]
-            + [("BGY", f"Y{i}", "milan", "paris", today, today) for i in range(3)],
+            [(f"X{i}", "FCO", "paris", "rome", today, today) for i in range(5)]
+            + [(f"Y{i}", "BGY", "paris", "milan", today, today) for i in range(3)],
         )
     idx = Index(con)
     batch = [(r["city_a"], r["city_b"]) for r in pairs_to_probe(con, idx, 10)]
