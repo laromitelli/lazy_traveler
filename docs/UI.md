@@ -191,6 +191,17 @@ One card per **destination city**, cheapest first:
   already later (`static/form.js`). The return picker can't go before the
   departure.
 
+## Show more (added after M6)
+
+- A search keeps every trip it finds, up to 100 (`max_results_cap`). The
+  page shows the first **40**, and a **Show 40 more** button reveals the
+  next ones at once, with no new search.
+- The "Results" field is gone. A `max` in the URL still sets the page size.
+  Without JavaScript the button is a link to the same search with one more
+  page (`max` + 40), answered mostly from the cache.
+- Streamed updates replace the whole list. `static/more.js` remembers how
+  many cards were revealed and applies that again.
+
 ## Not in v1
 
 Logos (operator names in text avoid trademark questions), sorting other than

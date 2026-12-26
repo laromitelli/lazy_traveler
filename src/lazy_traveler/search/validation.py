@@ -5,7 +5,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from lazy_traveler.cities import Origins
-from lazy_traveler.search.models import DEFAULT_MIN_KM, TYPES, SearchInput
+from lazy_traveler.search.models import DEFAULT_MAX_RESULTS, DEFAULT_MIN_KM, TYPES, SearchInput
 
 MAX_DAYS_AHEAD = 365
 MAX_KM = 3000
@@ -130,12 +130,12 @@ def validate(params: Mapping[str, str | Sequence[str]], origins: Origins, *, max
             errors["types"] = f"Unknown transport: {', '.join(sorted(bad))}."
 
     try:
-        max_results = _int(one("max"), 20)
+        max_results = _int(one("max"), DEFAULT_MAX_RESULTS)
         if not 1 <= max_results <= max_cap:
             errors["max"] = f"Results must be from 1 to {max_cap}."
     except ValueError:
         errors["max"] = "Results must be a whole number."
-        max_results = 20
+        max_results = DEFAULT_MAX_RESULTS
 
     if errors:
         raise Invalid(errors)

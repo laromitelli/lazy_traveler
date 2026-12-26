@@ -37,7 +37,7 @@ def main(argv: list[str] | None = None) -> None:
     se.add_argument("--back-hours", default="0-24")
     se.add_argument("--min-km", default="100")
     se.add_argument("--types", default="plane,train,bus")
-    se.add_argument("--max", default="20")
+    se.add_argument("--max", default="40")
     args = parser.parse_args(argv)
 
     if args.command == "serve":

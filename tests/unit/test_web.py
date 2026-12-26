@@ -169,3 +169,21 @@ def test_one_way_card_has_one_leg() -> None:
         snap=Snapshot([replace(t, back=None, total_eur=Decimal("26.38"))], [], final=True, destinations=1)
     )
     assert html.count('class="leg"') == 1 and "€26.38" in html and ">Back<" not in html
+
+
+def test_show_more_hides_cards_past_the_page(db_path: Path) -> None:
+    c, fake = client(db_path)
+    trips = [
+        replace(trip(), city=f"c{i}", city_name=f"City {i}", total_eur=Decimal(10 + i)) for i in range(3)
+    ]
+
+    async def search(s: SearchInput) -> AsyncIterator[Snapshot]:
+        yield Snapshot(trips, [], final=True, destinations=3)
+
+    fake.search = search  # type: ignore[method-assign]
+    with c:
+        html = c.get(f"/search?wait=1&from=milan&out={OUT}&back={BACK}&max=2").text
+    assert html.count('<article class="trip">') == 2 and html.count('<article class="trip" hidden>') == 1
+    assert 'class="show-more"' in html and 'data-step="2"' in html and "Show 1 more" in html
+    assert f"/search?from=milan&amp;out={OUT}&amp;back={BACK}&amp;max=42" in html  # no-JS: one more page
+    assert '<script src="/static/more.js"></script>' in html

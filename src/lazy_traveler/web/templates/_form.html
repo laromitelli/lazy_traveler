@@ -49,12 +49,10 @@
         <input id="min_km" name="min_km" type="number" min="0" max="3000" step="50" value="{{ form['min_km'] }}"{{ invalid('min_km') }}>
         {{ error('min_km') }}
       </div>
-      <div class="field">
-        <label for="max">Results</label>
-        <input id="max" name="max" type="number" min="1" max="{{ settings.max_results_cap }}" value="{{ form['max'] }}"{{ invalid('max') }}>
-        {{ error('max') }}
-      </div>
-      <div class="field wide">
+      {# no "Results" field: the list shows 40 trips, and "Show more" the next ones. A `max` in the URL
+         still sets the page size. #}
+      {% if errors and errors.get('max') %}<div class="field">{{ error('max') }}</div>{% endif %}
+      <div class="field wide transport">
         <label>Transport</label>
         <div class="types">
           {% for t in ['plane', 'train', 'bus'] %}<label><input type="checkbox" name="types" value="{{ t }}"{% if t in form['types'] %} checked{% endif %}> {{ t|capitalize }}</label>

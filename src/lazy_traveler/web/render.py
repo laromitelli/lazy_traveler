@@ -11,7 +11,14 @@ from markupsafe import Markup, escape
 from lazy_traveler.cities import COUNTRIES
 from lazy_traveler.providers.base import Leg
 from lazy_traveler.search.engine import Snapshot, display
-from lazy_traveler.search.models import DEFAULT_MIN_KM, TYPES, OperatorStatus, SearchInput, Trip
+from lazy_traveler.search.models import (
+    DEFAULT_MAX_RESULTS,
+    DEFAULT_MIN_KM,
+    TYPES,
+    OperatorStatus,
+    SearchInput,
+    Trip,
+)
 
 TRENITALIA_SITE = "https://www.trenitalia.com/en.html"
 PROBLEM_STATES = {"partial", "unavailable", "blocked", "disabled", "time_limit", "budget"}
@@ -125,7 +132,7 @@ def query_string(s: SearchInput, origin_name: str) -> str:
         q["min_km"] = str(s.min_km)
     if s.types != frozenset(TYPES):
         q["types"] = ",".join(t for t in TYPES if t in s.types)
-    if s.max_results != 20:
+    if s.max_results != DEFAULT_MAX_RESULTS:
         q["max"] = str(s.max_results)
     return urlencode(q)
 

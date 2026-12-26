@@ -5,6 +5,7 @@ import logging
 import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from importlib.metadata import version
 from pathlib import Path
 
@@ -75,6 +76,13 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
         return form_values({k: request.query_params.getlist(k) for k in request.query_params},
                            settings.default_max_results)  # fmt: skip
 
+    def paging(s: SearchInput) -> dict[str, str | int]:
+        """Page size, and the no-JavaScript "Show more" link: the same search with one more page."""
+        more = replace(
+            s, max_results=min(settings.max_results_cap, s.max_results + settings.default_max_results)
+        )
+        return {"page": s.max_results, "more_url": f"/search?{query_string(more, s.origin)}"}
+
     async def final(request: Request, s: SearchInput) -> Snapshot:
         srch: Searcher = request.app.state.searcher
         async for snap in srch.search(s):
@@ -103,7 +111,7 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
         qs = query_string(s, s.origin)
         if request.query_params.get("wait"):  # no JavaScript: the whole search, then the page
             return page(request, "search.html", form=values, title=title, snap=await final(request, s),
-                        dest=values.get("to") if s.dest else None)  # fmt: skip
+                        dest=values.get("to") if s.dest else None, paging=paging(s))  # fmt: skip
         return page(request, "search.html", form=values, title=title, snap=None,
                     stream_url=f"/search/stream?{qs}", wait_url=f"/search?wait=1&{qs}")  # fmt: skip
 
@@ -117,19 +125,20 @@ def create_app(settings: Settings | None = None, searcher: Searcher | None = Non
                                      media_type="text/event-stream")  # fmt: skip
         results = templates.get_template("_results.html")
         dest = request.app.state.destinations.by_id[s.dest].name_en if s.dest else None
+        pg = paging(s)
 
         async def events() -> AsyncIterator[str]:
-            yield sse("results", results.render(snap=Snapshot([], []), dest=dest))
+            yield sse("results", results.render(snap=Snapshot([], []), dest=dest, **pg))
             last = 0.0
             pending: Snapshot | None = None
             async for snap in request.app.state.searcher.search(s):
                 if snap.final:
-                    yield sse("done", results.render(snap=snap, dest=dest))
+                    yield sse("done", results.render(snap=snap, dest=dest, **pg))
                     return
                 pending = snap
                 if time.monotonic() - last >= 1 / UPDATES_PER_S:
                     last = time.monotonic()
-                    yield sse("results", results.render(snap=pending, dest=dest))
+                    yield sse("results", results.render(snap=pending, dest=dest, **pg))
                     pending = None
                 await asyncio.sleep(0)
 

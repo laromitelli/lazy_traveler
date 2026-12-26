@@ -1,3 +1,4 @@
+{% if paging is defined and paging %}{% set page = paging.page %}{% set more_url = paging.more_url %}{% endif %}
 {# U2 and U3: status chips, progress, and one card per destination city. Rendered whole for the page and
    for every streamed update. #}
 <div class="status" aria-live="polite">
@@ -12,7 +13,7 @@
 {% if not snap.final %}<div class="progress"><div style="width: {{ progress(snap) }}%"></div></div>{% endif %}
 <section aria-label="Results">
 {% for t in snap.trips %}
-  <article class="trip">
+  <article class="trip"{% if page and loop.index > page %} hidden{% endif %}>
     <div class="dest"><b>{{ t.city_name }}</b><small>{{ country_name(t.country) }} · {{ t.distance_km|round|int }} km</small></div>
     <div class="legs">
     {% for leg in t.legs %}{% set l = link(leg) %}
@@ -28,6 +29,9 @@
   </article>
 {% endfor %}
 </section>
+{% if page and snap.trips|length > page %}
+<a class="show-more" href="{{ more_url }}" data-step="{{ page }}">Show {{ [page, snap.trips|length - page]|min }} more <small>({{ snap.trips|length - page }} not shown)</small></a>
+{% endif %}
 {% if snap.final and not snap.trips %}
   {% if all_failed(snap) %}<div class="empty"><b>We couldn't reach the operators right now.</b>Please try again in a few minutes.</div>
   {% elif dest and snap.destinations == 0 %}<div class="empty"><b>No direct routes to {{ dest }}.</b>None of the operators with the chosen transport goes there directly from this city.</div>

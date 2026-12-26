@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     operators: list[str] = Field(default_factory=lambda: list(OPERATORS))
     max_results_cap: Annotated[int, Field(ge=1)] = 100
-    default_max_results: Annotated[int, Field(ge=1)] = 20
+    default_max_results: Annotated[int, Field(ge=1)] = 40
 
     search_max_requests: Annotated[int, Field(ge=1)] = 500
     search_deadline_s: Annotated[float, Field(gt=0)] = 60

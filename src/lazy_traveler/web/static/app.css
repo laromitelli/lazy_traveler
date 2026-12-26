@@ -125,3 +125,8 @@ footer a { color: inherit; }
 #to-field[hidden] { display: none; }
 #to-field label small { color: var(--muted); font-weight: normal; }
 input:disabled { opacity: .5; }
+/* "Show more" under the results */
+.show-more { display: block; margin: 12px auto 4px; width: max-content; padding: 8px 18px; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); text-decoration: none; font-weight: 600; background: var(--card); }
+.show-more:hover { background: var(--accent); color: #fff; }
+.show-more small { font-weight: 400; opacity: .8; }
+.trip[hidden] { display: none; }

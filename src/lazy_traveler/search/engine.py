@@ -38,7 +38,7 @@ CAP_COUNTS_REQUESTS = {"easyjet"}  # its cap is on routes, not destinations
 
 @dataclass
 class Snapshot:
-    trips: list[Trip]  # ranked, at most max_results
+    trips: list[Trip]  # ranked, at most max_results_cap; the page shows max_results at a time
     statuses: list[OperatorStatus]
     final: bool = False
     seconds: float = 0.0
@@ -216,9 +216,10 @@ class Searcher:
     ) -> list[Trip]:
         legs = [x for ls in legs_by_key.values() for x in ls]
         gap = self.settings.same_day_gap_min
+        limit = self.settings.max_results_cap  # all of them, up to the cap: "Show more" pages through
         if s.dest:
-            return options(legs, s, s.dest, cities[s.dest], gap, s.max_results) if s.dest in cities else []
-        return ranked(pair(legs, s, cities, gap).values(), s.max_results)
+            return options(legs, s, s.dest, cities[s.dest], gap, limit) if s.dest in cities else []
+        return ranked(pair(legs, s, cities, gap).values(), limit)
 
     async def _one(self, plan: Plan, req: Request, budget: Budget, legs_by_key: dict[str, list[Leg]],
                    start: Callable[[Plan, Request], None],

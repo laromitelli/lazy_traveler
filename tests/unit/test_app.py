@@ -24,7 +24,7 @@ def test_home_page_renders_form_with_settings() -> None:
     assert r.status_code == 200
     html = r.text
     assert "<form" in html and 'name="out_from"' in html and 'name="back_to"' in html
-    assert 'id="max" name="max" type="number" min="1" max="50" value="10"' in html
+    assert 'name="max"' not in html  # no "Results" field: "Show more" pages through the list
     assert '<link rel="stylesheet" href="/static/app.css">' in html
 
 
