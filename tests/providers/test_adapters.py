@@ -226,12 +226,12 @@ async def test_flixbus_direct_available_rides_with_fee() -> None:
     assert back.key == f"flixbus|{FX_ROME}|{FX_MILAN}|2027-02-17"
 
 
-def test_flixbus_cap_is_40_destinations() -> None:
+def test_flixbus_cap_is_80_destinations() -> None:
     trip = TripQuery("milan", (stop("m", "Milan", "milan"),), OUT, BACK)
     dests = [
-        Destination(f"c{i}", (stop(f"d{i}", "x", f"c{i}"),), 500, routes=(("m", f"d{i}"),)) for i in range(50)
+        Destination(f"c{i}", (stop(f"d{i}", "x", f"c{i}"),), 500, routes=(("m", f"d{i}"),)) for i in range(90)
     ]
-    assert len(FlixBus().plan(trip, dests)) == 40
+    assert len(FlixBus().plan(trip, dests)) == 80
 
 
 # --- Trenitalia ------------------------------------------------------------------------------------

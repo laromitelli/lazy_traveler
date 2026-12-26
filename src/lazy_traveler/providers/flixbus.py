@@ -43,7 +43,7 @@ def booking_url(frm: str, to: str, day: date) -> str:
 class FlixBus:
     name: ClassVar[str] = "flixbus"
     types: ClassVar[frozenset[str]] = frozenset({"bus", "train"})
-    limits: ClassVar[Limits] = Limits(concurrency=4, timeout_s=15, cap=40)
+    limits: ClassVar[Limits] = Limits(concurrency=4, timeout_s=15, cap=80)
     price_kind: ClassVar[str] = "exact"
     hours_server_side: ClassVar[bool] = False
 

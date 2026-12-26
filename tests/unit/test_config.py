@@ -26,3 +26,13 @@ def test_invalid_values_are_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LT_SEARCH_MAX_REQUESTS", "0")
     with pytest.raises(ValueError):
         Settings(_env_file=None)  # type: ignore[call-arg]
+
+
+def test_adapter_caps_match_the_settings() -> None:
+    """The engine cuts destinations at the settings cap, and adapters cut again at their own: they must agree,
+    or the smaller one silently wins (FlixBus stayed at 40 after the settings went to 80)."""
+    from lazy_traveler.providers import all_providers
+
+    s = Settings(_env_file=None)  # type: ignore[call-arg]
+    for name, p in all_providers().items():
+        assert p.limits.cap == s.destination_cap(name), name
