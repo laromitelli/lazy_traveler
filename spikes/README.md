@@ -20,6 +20,8 @@ postponed. No operator needs a headless browser (D5 closed).
 | [Trenitalia](trenitalia/README.md) | ✅ keep, limited | ❌ none: probe candidate cities | Every train, per pair, 10 per page | Start applied by Trenitalia | ❌ none found | 128 for 24 destinations | 84 s |
 | [Wizz Air](wizzair/README.md) | 🟨 keep, less precise | API, with metro areas | **Cheapest per day only** (flight search is bot-protected) | Approximate | ⚠️ not verified | 70 | 7 s |
 | [Italo](italo/README.md) | ⏸️ postponed | — | ❌ API needs embedded credentials; site is bot-protected | — | Search page only | — | — |
+| [Volotea](volotea/README.md) (2026-12-27) | ⏸️ postponed | ✅ open station list, with undated "from" prices | ❌ API needs an app key embedded in the website; Imperva bot protection | — | — | — | — |
+| [Vueling](vueling/README.md) (2026-12-27) | ❌ dropped | ✅ open station list | ❌ Akamai bot protection: 403 to plain requests | — | — | — | — |
 
 \* Milan, one search, 3–5 requests in parallel, no route cache. With the route
 network cached, each operator needs 1–2 fewer requests.
