@@ -24,9 +24,11 @@ server {
     listen [::]:6970 ssl;
     server_name _;
 
-    # The Pi's self-signed certificate (also used by capiamo): traffic is encrypted, but browsers warn once.
-    ssl_certificate     /etc/ssl/certs/nginx-selfsigned.crt;
-    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+    # The app's own self-signed certificate, made on the Pi (key never leaves it): CN "Lazy Traveler", for
+    # IP 93.55.240.107 and 192.168.1.89, valid 2026-12-27 to 2036-12-24. Self-signed, so browsers still warn
+    # until a device trusts it. Recreate: see deploy/README.md.
+    ssl_certificate     /etc/ssl/lazy-traveler/cert.pem;
+    ssl_certificate_key /etc/ssl/lazy-traveler/key.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
     ssl_ciphers HIGH:!aNULL:!MD5;
 

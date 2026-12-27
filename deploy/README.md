@@ -64,8 +64,8 @@ internet :6970 → router forward → Pi :6970 (nginx, nginx/lazy-traveler) → 
 ```
 
 - **nginx** ([nginx/lazy-traveler](nginx/lazy-traveler)) in `/etc/nginx/sites-available/`, linked from
-  `sites-enabled/`. HTTPS with the Pi's self-signed certificate (shared with capiamo), so browsers show a
-  warning. GET and HEAD only. Per visitor: 6 search requests a minute (a search is the page
+  `sites-enabled/`. HTTPS with the app's own self-signed certificate, so browsers show a warning until a
+  device trusts it (see below). GET and HEAD only. Per visitor: 6 search requests a minute (a search is the page
   plus its stream, burst 6), 10 other requests a second, 6 connections; above that, 429.
 - **Secret path as a key**: opening the secret path sets a cookie (`lt_key`, a year, Secure, HttpOnly) and
   redirects to `/`. Without the cookie nginx closes the connection with no answer (444), so scanners see
@@ -74,6 +74,19 @@ internet :6970 → router forward → Pi :6970 (nginx, nginx/lazy-traveler) → 
   value in each) and reload nginx; existing visitors then need the new link. To turn the gate off, remove
   the two `if ($lt_ok = 0)` lines from the site file. The site from before is in
   `~/lazy-traveler.nginx.before-secret` on the Pi.
+- **Certificate**: `/etc/ssl/lazy-traveler/cert.pem` and `key.pem` (root-only), made on the Pi on
+  2026-12-27, valid until 2036-12-24, CN "Lazy Traveler", for IP 93.55.240.107 and 192.168.1.89. The public
+  half is [nginx/lazy-traveler.crt](nginx/lazy-traveler.crt), SHA-256 fingerprint
+  `10:CC:FA:A0:71:85:0F:EE:EC:34:12:C7:0D:E4:24:DE:AE:70:91:E3:B1:BF:41:AF:00:48:AF:37:61:BE:57:67`.
+  Recreate it (for example if the public IP changes):
+
+  ```
+  sudo openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -days 3650 \
+    -keyout /etc/ssl/lazy-traveler/key.pem -out /etc/ssl/lazy-traveler/cert.pem -subj "/CN=Lazy Traveler" \
+    -addext "subjectAltName=IP:<public IP>,IP:192.168.1.89" -addext "basicConstraints=critical,CA:FALSE" \
+    -addext "keyUsage=critical,digitalSignature" -addext "extendedKeyUsage=serverAuth"
+  sudo nginx -t && sudo systemctl reload nginx
+  ```
 - **firewalld**: `6970/tcp` open in the public zone.
 - **router**: forward external 6970 → 192.168.1.89:6970 (the 6666 SSH forward is separate: never touch it).
 - `~/pre-6970-snapshot.txt` on the Pi holds the firewall and sites state from before.
