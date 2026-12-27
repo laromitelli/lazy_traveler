@@ -1,0 +1,61 @@
+# Lazy Traveler, open to the internet on port 6970 (router forward 6970 -> Pi:6970).
+# Install: /etc/nginx/sites-available/lazy-traveler, linked from sites-enabled/.
+# Undo:    sudo rm /etc/nginx/sites-enabled/lazy-traveler && sudo nginx -t && sudo systemctl reload nginx
+#
+# The app listens on 127.0.0.1:8090 only; this proxy is the one way in from outside. No password: the app is
+# meant to be open to anyone. Every search costs requests to the operators, so searches are rate-limited per
+# visitor on top of the app's own per-search budget.
+
+# Zones live in the http block (this file is included there). Names start with lt_ to stay clear of capiamo's.
+limit_req_zone  $binary_remote_addr zone=lt_search:10m rate=6r/m;   # a search = the page + its stream
+limit_req_zone  $binary_remote_addr zone=lt_other:10m  rate=10r/s;  # pages, city lists, static files
+limit_conn_zone $binary_remote_addr zone=lt_conn:10m;
+
+server {
+    listen 6970 ssl;
+    listen [::]:6970 ssl;
+    server_name _;
+
+    # The Pi's self-signed certificate (also used by capiamo): traffic is encrypted, but browsers warn once.
+    ssl_certificate     /etc/ssl/certs/nginx-selfsigned.crt;
+    ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    # Plain http:// on this port gets a redirect to https:// instead of nginx's "400 plain HTTP" page.
+    error_page 497 =301 https://$host:$server_port$request_uri;
+
+    if ($request_method !~ ^(GET|HEAD)$) { return 405; }   # the app has no forms that POST
+
+    limit_conn lt_conn 6;
+    limit_req_status 429;
+    limit_conn_status 429;
+    client_max_body_size 16k;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy same-origin always;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_http_version 1.1;
+
+    location /search {
+        limit_req zone=lt_search burst=6 nodelay;
+        proxy_pass http://127.0.0.1:8090;
+        # /search/stream is server-sent events: pass each update on at once, and allow the full search time.
+        proxy_buffering off;
+        proxy_cache off;
+        proxy_read_timeout 120s;
+    }
+
+    location / {
+        limit_req zone=lt_other burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8090;
+        proxy_read_timeout 30s;
+    }
+
+    location ~ /\. { deny all; }
+}
