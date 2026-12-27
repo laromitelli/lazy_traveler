@@ -57,7 +57,7 @@ ssh -N -L 8090:127.0.0.1:8090 raspberrypi   # then open http://localhost:8090
 
 ## Open to the internet: port 6970 (added 2026-12-27)
 
-`https://93.55.240.107:6970` reaches the app from anywhere:
+`https://93.55.240.107:6970/<secret path>` opens the app from anywhere:
 
 ```
 internet :6970 → router forward → Pi :6970 (nginx, nginx/lazy-traveler) → 127.0.0.1:8090 (the app)
@@ -65,8 +65,15 @@ internet :6970 → router forward → Pi :6970 (nginx, nginx/lazy-traveler) → 
 
 - **nginx** ([nginx/lazy-traveler](nginx/lazy-traveler)) in `/etc/nginx/sites-available/`, linked from
   `sites-enabled/`. HTTPS with the Pi's self-signed certificate (shared with capiamo), so browsers show a
-  warning. No password. GET and HEAD only. Per visitor: 6 search requests a minute (a search is the page
+  warning. GET and HEAD only. Per visitor: 6 search requests a minute (a search is the page
   plus its stream, burst 6), 10 other requests a second, 6 connections; above that, 429.
+- **Secret path as a key**: opening the secret path sets a cookie (`lt_key`, a year, Secure, HttpOnly) and
+  redirects to `/`. Without the cookie nginx closes the connection with no answer (444), so scanners see
+  nothing. The path and the cookie value are only on the Pi, in `/etc/nginx/lazy-traveler-secret/`
+  (`map.conf`, `door.conf`, root-only), never in this public repo. To change them, edit both files (same
+  value in each) and reload nginx; existing visitors then need the new link. To turn the gate off, remove
+  the two `if ($lt_ok = 0)` lines from the site file. The site from before is in
+  `~/lazy-traveler.nginx.before-secret` on the Pi.
 - **firewalld**: `6970/tcp` open in the public zone.
 - **router**: forward external 6970 → 192.168.1.89:6970 (the 6666 SSH forward is separate: never touch it).
 - `~/pre-6970-snapshot.txt` on the Pi holds the firewall and sites state from before.

@@ -2,14 +2,22 @@
 # Install: /etc/nginx/sites-available/lazy-traveler, linked from sites-enabled/.
 # Undo:    sudo rm /etc/nginx/sites-enabled/lazy-traveler && sudo nginx -t && sudo systemctl reload nginx
 #
-# The app listens on 127.0.0.1:8090 only; this proxy is the one way in from outside. No password: the app is
-# meant to be open to anyone. Every search costs requests to the operators, so searches are rate-limited per
-# visitor on top of the app's own per-search budget.
+# The app listens on 127.0.0.1:8090 only; this proxy is the one way in from outside. Every search costs
+# requests to the operators, so searches are rate-limited per visitor on top of the app's own per-search budget.
+#
+# Secret path as a key: opening https://<pi>:6970/<secret path> sets a cookie and redirects to /; requests
+# without the cookie get no answer (444), so scanners and bots see nothing. The path and the cookie value live
+# only on the Pi, in /etc/nginx/lazy-traveler-secret/ (this repo is public):
+#   map.conf   map $cookie_lt_key $lt_ok { "<value>" 1; default 0; }
+#   door.conf  location = /<path> { ... add_header Set-Cookie "lt_key=<value>; ..."; return 302 /; }
+# Turn the gate off: remove the two `if ($lt_ok = 0)` lines below, then nginx -t and reload.
 
 # Zones live in the http block (this file is included there). Names start with lt_ to stay clear of capiamo's.
 limit_req_zone  $binary_remote_addr zone=lt_search:10m rate=6r/m;   # a search = the page + its stream
 limit_req_zone  $binary_remote_addr zone=lt_other:10m  rate=10r/s;  # pages, city lists, static files
 limit_conn_zone $binary_remote_addr zone=lt_conn:10m;
+
+include /etc/nginx/lazy-traveler-secret/map.conf;   # sets $lt_ok: 1 with the right cookie, else 0
 
 server {
     listen 6970 ssl;
@@ -42,7 +50,10 @@ server {
     proxy_set_header X-Forwarded-Proto https;
     proxy_http_version 1.1;
 
+    include /etc/nginx/lazy-traveler-secret/door.conf;  # the secret path: sets the cookie
+
     location /search {
+        if ($lt_ok = 0) { return 444; }
         limit_req zone=lt_search burst=6 nodelay;
         proxy_pass http://127.0.0.1:8090;
         # /search/stream is server-sent events: pass each update on at once, and allow the full search time.
@@ -52,6 +63,7 @@ server {
     }
 
     location / {
+        if ($lt_ok = 0) { return 444; }
         limit_req zone=lt_other burst=40 nodelay;
         proxy_pass http://127.0.0.1:8090;
         proxy_read_timeout 30s;
