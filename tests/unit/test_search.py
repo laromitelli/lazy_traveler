@@ -504,3 +504,13 @@ def test_destinations_biggest_cities_first() -> None:
     size = {"zurich": 120, "rome": 300, "laureana": 2}
     order = [d.city for d in by_size([far_small, near_big, mid_big, tie_far, tie_near], size)]
     assert order == ["rome", "zurich", "laureana", "lisbon", "lyon"]  # equal size (0): farther first
+
+
+async def test_engine_says_busy_when_all_slots_are_taken(db_path: Path) -> None:
+    add_routes(db_path)
+    srch = searcher(db_path, Fake(ANSWERS), max_concurrent_searches=1)
+    async with srch.running:  # one search already running
+        [snap] = await collect(srch, search_input())
+    assert snap.final and snap.busy and snap.trips == [] and snap.requests == 0
+    final = (await collect(srch, search_input()))[-1]  # the slot is free again
+    assert not final.busy and final.trips

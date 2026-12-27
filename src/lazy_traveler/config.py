@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     search_max_requests: Annotated[int, Field(ge=1)] = 500
     search_deadline_s: Annotated[float, Field(gt=0)] = 60
-    max_concurrent_searches: Annotated[int, Field(ge=1)] = 3
+    max_concurrent_searches: Annotated[int, Field(ge=1)] = 5  # more get "busy"
     rate_per_operator: Annotated[float, Field(gt=0)] = 5
 
     cap_wizzair: int = 80

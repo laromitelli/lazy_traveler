@@ -70,6 +70,11 @@ internet :6970 → router forward → Pi :6970 (nginx, nginx/lazy-traveler) → 
 - **firewalld**: `6970/tcp` open in the public zone.
 - **router**: forward external 6970 → 192.168.1.89:6970 (the 6666 SSH forward is separate: never touch it).
 - `~/pre-6970-snapshot.txt` on the Pi holds the firewall and sites state from before.
+- **The app's service is sandboxed** (`systemd/lazy-traveler.service`): in `/home` it sees only its own
+  folder (read-only, `data/` writable), `/opt` and copycat's folders are hidden, and it has no capabilities
+  or privileged system calls. `systemd-analyze security lazy-traveler` scores it 1.4 (was 8.4). The unit
+  from before is in `~/lazy-traveler.service.before-sandbox` on the Pi.
+- **At most 5 searches run at once**; a 6th visitor gets "Busy, try again in a minute" instead of waiting.
 
 Update the site: copy the file to `/etc/nginx/sites-available/lazy-traveler`, then
 `sudo nginx -t && sudo systemctl reload nginx`.

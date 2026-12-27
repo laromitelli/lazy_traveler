@@ -44,6 +44,7 @@ class Snapshot:
     seconds: float = 0.0
     requests: int = 0
     destinations: int = 0  # destination cities planned, over all operators
+    busy: bool = False  # refused: max_concurrent_searches were already running
 
 
 @dataclass
@@ -140,6 +141,9 @@ class Searcher:
     # --- running --------------------------------------------------------------------------------------
 
     async def search(self, s: SearchInput) -> AsyncIterator[Snapshot]:
+        if self.running.locked():  # all slots taken: answer "busy" at once rather than queue without limit
+            yield Snapshot([], [], final=True, busy=True)
+            return
         async with self.running:
             async for snap in self._search(s):
                 yield snap

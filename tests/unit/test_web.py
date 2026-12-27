@@ -187,3 +187,15 @@ def test_show_more_hides_cards_past_the_page(db_path: Path) -> None:
     assert 'class="show-more"' in html and 'data-step="2"' in html and "Show 1 more" in html
     assert f"/search?from=milan&amp;out={OUT}&amp;back={BACK}&amp;max=42" in html  # no-JS: one more page
     assert '<script src="/static/more.js"></script>' in html
+
+
+def test_busy_search_says_try_again(db_path: Path) -> None:
+    c, fake = client(db_path)
+
+    async def search(s: SearchInput) -> AsyncIterator[Snapshot]:
+        yield Snapshot([], [], final=True, busy=True)
+
+    fake.search = search  # type: ignore[method-assign]
+    with c:
+        html = c.get(f"/search?wait=1&from=milan&out={OUT}&back={BACK}").text
+    assert "Busy, try again in a minute." in html and "No trips found" not in html
